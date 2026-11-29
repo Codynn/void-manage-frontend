@@ -233,13 +233,17 @@ const UserCard = ({ user, showDeleteOption = false }: UserCardProps) => {
                   <Button
                     size="sm"
                     variant="outline"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
                     className="hover:bg-(--destructive-hover) w-full flex-1 border-destructive bg-transparent text-destructive"
                   >
                     <Archive className="mr-1 h-3 w-3" />
                     Archive User
                   </Button>
                 </DialogTrigger>
-                <DialogContent>
+                <DialogContent onClick={(e) => e.stopPropagation()}>
                   <DialogHeader>
                     <DialogTitle>Archive User</DialogTitle>
                     <DialogDescription>

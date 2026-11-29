@@ -1,9 +1,12 @@
 import type { ILeaveRequest } from "@/types/leave.type";
 import { LEAVE_TYPE_LABELS } from "@/types/leave.type";
 import { Badge } from "../ui/badge";
-import { AlertCircle, CheckCircle, Clock, XCircle, Calendar, FileText } from "lucide-react";
+import { Button } from "../ui/button";
+import { AlertCircle, CheckCircle, Clock, XCircle, Calendar, FileText, X, LoaderCircle } from "lucide-react";
+import { useCancelMyLeaveRequest } from "@/services/api/leave.api";
 
 const LeaveViewCard = ({ request }: { request: ILeaveRequest }) => {
+  const { mutate: cancelLeave, isPending: isCancelling } = useCancelMyLeaveRequest();
   const getStatusColor = (status: string) => {
     switch (status) {
       case "APPROVED":
@@ -59,10 +62,34 @@ const LeaveViewCard = ({ request }: { request: ILeaveRequest }) => {
           </div>
         </div>
         
-        <Badge variant="outline" className={`text-xs px-2 py-0.5 flex-shrink-0 ${getStatusColor(request.status)}`}>
-          <StatusIcon className="w-3 h-3 mr-1" />
-          {request.status}
-        </Badge>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <Badge variant="outline" className={`text-xs px-2 py-0.5 ${getStatusColor(request.status)}`}>
+            <StatusIcon className="w-3 h-3 mr-1" />
+            {request.status}
+          </Badge>
+          {request.status === "PENDING" && (
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={isCancelling}
+              onClick={() => {
+                if (window.confirm("Cancel this leave request? Your quota will be restored.")) {
+                  cancelLeave(request._id);
+                }
+              }}
+              className="h-7 px-2 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+            >
+              {isCancelling ? (
+                <LoaderCircle className="h-3 w-3 animate-spin" />
+              ) : (
+                <>
+                  <X className="h-3 w-3 mr-1" />
+                  Cancel
+                </>
+              )}
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Compact reason section */}

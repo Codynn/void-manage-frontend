@@ -16,16 +16,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
+import { Calendar as CalendarUI } from '../ui/calendar';
 import { useForm, Controller } from 'react-hook-form';
 import type { TLeaveRequestForm } from '@/types/leave.type';
 import { LEAVE_TYPE_LABELS, LEAVE_DURATION_LABELS, type LeaveType, type LeaveDurationType } from '@/types/leave.type';
-import { useCreateLeaveRequest } from '@/services/api/leave.api';
-import { LoaderCircle, AlertCircle, Calendar, Info } from 'lucide-react';
+import { useCreateLeaveRequest, useGetMyLeaveRequests } from '@/services/api/leave.api';
+import { LoaderCircle, AlertCircle, Calendar, Info, CalendarDays } from 'lucide-react';
 import { useGetUserData } from '@/services/api/user.api';
 import { useState, useEffect } from 'react';
+import { format, parseISO, differenceInCalendarDays } from 'date-fns';
+import { cn } from '@/lib/utils';
+
+const toDateStr = (d: Date) => format(d, 'yyyy-MM-dd');
 
 const LeaveForm = () => {
   const { data: userData } = useGetUserData();
+  const { data: myLeavesData } = useGetMyLeaveRequests();
+  const myLeaves: any[] = myLeavesData?.items || myLeavesData || [];
 
   const [selectedLeaveType, setSelectedLeaveType] = useState<LeaveType | null>(null);
   const [durationType, setDurationType] = useState<LeaveDurationType>('SINGLE_DAY');
@@ -37,6 +45,7 @@ const LeaveForm = () => {
     handleSubmit,
     watch,
     control,
+    setValue,
     reset,
     formState: { errors },
   } = useForm<TLeaveRequestForm>({
@@ -51,16 +60,27 @@ const LeaveForm = () => {
     },
   });
 
-  //   API CALLS
-  const { mutate: createLeaveRequest, isPending: isCreating } =
-    useCreateLeaveRequest();
+  const { mutate: createLeaveRequest, isPending: isCreating } = useCreateLeaveRequest();
 
   const startDate = watch('startDate');
   const endDate = watch('endDate');
   const shiftStartTime = watch('shiftStartTime');
   const shiftEndTime = watch('shiftEndTime');
 
-  // Calculate requested days whenever the relevant fields change
+  // Dates that already have approved/pending leaves, to warn & highlight.
+  const bookedDates: { date: Date; status: string }[] = myLeaves
+    .filter((l) => l.status !== 'REJECTED')
+    .flatMap((l) => {
+      const s = parseISO(l.startDate);
+      const e = parseISO(l.endDate);
+      const span = Math.max(0, differenceInCalendarDays(e, s));
+      return Array.from({ length: span + 1 }, (_, i) => {
+        const d = new Date(s);
+        d.setDate(s.getDate() + i);
+        return { date: d, status: l.status };
+      });
+    });
+
   useEffect(() => {
     if (durationType === 'SHIFT') {
       if (shiftStartTime && shiftEndTime) {
@@ -74,11 +94,8 @@ const LeaveForm = () => {
     } else if (durationType === 'SINGLE_DAY') {
       setRequestedDays(startDate ? 1 : 0);
     } else if (startDate && endDate) {
-      const start = new Date(startDate);
-      const end = new Date(endDate);
-      const diffTime = Math.abs(end.getTime() - start.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
-      setRequestedDays(diffDays);
+      const diffDays = differenceInCalendarDays(parseISO(endDate), parseISO(startDate)) + 1;
+      setRequestedDays(diffDays > 0 ? diffDays : 0);
     } else {
       setRequestedDays(0);
     }
@@ -97,44 +114,34 @@ const LeaveForm = () => {
       setValidationError('Please select a leave type');
       return false;
     }
-
     const availableLeaves = getAvailableLeaves(selectedLeaveType);
     if (availableLeaves <= 0) {
-      setValidationError(
-        `You have no remaining balance for ${LEAVE_TYPE_LABELS[selectedLeaveType]}. Your quota has been fully used.`
-      );
+      setValidationError(`No remaining balance for ${LEAVE_TYPE_LABELS[selectedLeaveType]}.`);
       return false;
     }
     if (requestedDays > availableLeaves) {
       setValidationError(
-        `Insufficient leave balance. You have ${availableLeaves} day(s) available for ${LEAVE_TYPE_LABELS[selectedLeaveType]}. Please contact administration for additional leave allocation.`
+        `Requesting ${requestedDays} but only ${availableLeaves} available for ${LEAVE_TYPE_LABELS[selectedLeaveType]}.`
       );
       return false;
     }
-
     setValidationError('');
     return true;
   };
 
   useEffect(() => {
-    if (selectedLeaveType && requestedDays > 0) {
-      validateLeaveRequest();
-    }
+    if (selectedLeaveType && requestedDays > 0) validateLeaveRequest();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedLeaveType, requestedDays]);
 
   const onSubmit = (data: TLeaveRequestForm) => {
-    if (!validateLeaveRequest()) {
-      return;
-    }
-
+    if (!validateLeaveRequest()) return;
     const submissionData: TLeaveRequestForm = {
       ...data,
       durationType,
       startDate: data.startDate,
       endDate: durationType === 'MULTI_DAY' ? data.endDate : data.startDate,
     };
-
     createLeaveRequest(submissionData, {
       onSuccess: () => {
         reset();
@@ -160,7 +167,7 @@ const LeaveForm = () => {
               <p className="text-sm font-medium text-amber-900">No leave types assigned</p>
               <p className="text-sm text-amber-700 mt-1">
                 You don't have any leave types assigned to your account yet, so you can't apply
-                for leave. Please contact your admin to get leave quota assigned.
+                for leave. Please contact your admin.
               </p>
             </div>
           </div>
@@ -169,24 +176,35 @@ const LeaveForm = () => {
     );
   }
 
+  // --- Date picker (single or range) ---
+  const dateLabel = (() => {
+    if (!startDate) return 'Pick a date';
+    if (durationType === 'MULTI_DAY') {
+      return endDate
+        ? `${format(parseISO(startDate), 'MMM d')} – ${format(parseISO(endDate), 'MMM d, yyyy')}`
+        : `${format(parseISO(startDate), 'MMM d, yyyy')} – …`;
+    }
+    return format(parseISO(startDate), 'EEE, MMM d, yyyy');
+  })();
+
   return (
-    <Card className=''>
+    <Card>
       <CardHeader>
-        <CardTitle className=''>Apply for Leave</CardTitle>
-        <CardDescription className='text-gray-700'>
+        <CardTitle>Apply for Leave</CardTitle>
+        <CardDescription className="text-gray-700">
           Submit a new leave request with reason and dates
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className='space-y-4'>
-          {/* Leave Type Selection */}
-          <div className='space-y-2'>
-            <Label htmlFor='leaveType' className='flex items-center gap-2'>
-              <Calendar className='h-4 w-4' />
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          {/* Leave Type */}
+          <div className="space-y-2">
+            <Label className="flex items-center gap-2 text-sm">
+              <Calendar className="h-4 w-4" />
               Leave Type
             </Label>
             <Controller
-              name='leaveType'
+              name="leaveType"
               control={control}
               rules={{ required: 'Please select a leave type' }}
               render={({ field }) => (
@@ -197,8 +215,8 @@ const LeaveForm = () => {
                     setSelectedLeaveType(value);
                   }}
                 >
-                  <SelectTrigger className='w-full'>
-                    <SelectValue placeholder='Select leave type' />
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select leave type" />
                   </SelectTrigger>
                   <SelectContent>
                     {userData?.assignedLeaves?.map((leave: any) => {
@@ -209,12 +227,10 @@ const LeaveForm = () => {
                           value={leave.leaveType}
                           disabled={availableLeaves <= 0}
                         >
-                          <div className='flex items-center justify-between w-full'>
+                          <div className="flex items-center justify-between w-full">
                             <span>{LEAVE_TYPE_LABELS[leave.leaveType as LeaveType]}</span>
-                            <span className='text-xs text-gray-500 ml-2'>
-                              {availableLeaves <= 0
-                                ? '(quota reached)'
-                                : `(${availableLeaves} available)`}
+                            <span className="text-xs text-gray-500 ml-2">
+                              {availableLeaves <= 0 ? '(no balance)' : `(${availableLeaves} left)`}
                             </span>
                           </div>
                         </SelectItem>
@@ -224,139 +240,184 @@ const LeaveForm = () => {
                 </Select>
               )}
             />
-            {errors.leaveType && (
-              <p className='text-red-500 text-sm'>{errors.leaveType.message}</p>
-            )}
+            {errors.leaveType && <p className="text-red-500 text-sm">{errors.leaveType.message}</p>}
+          </div>
 
-            {selectedLeaveType && (
-              <div className='bg-blue-50 border border-blue-200 rounded-lg p-3 mt-2'>
-                <div className='flex items-center gap-2'>
-                  <Calendar className='h-4 w-4 text-blue-600' />
-                  <span className='text-sm font-medium text-blue-900'>
-                    {LEAVE_TYPE_LABELS[selectedLeaveType]}
+          {/* Segmented Duration — stable 3-tab control */}
+          <div className="space-y-2">
+            <Label className="text-sm">Duration</Label>
+            <div className="grid grid-cols-3 gap-1 rounded-md border bg-muted/50 p-1">
+              {(Object.keys(LEAVE_DURATION_LABELS) as LeaveDurationType[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setDurationType(key);
+                    setValue('durationType', key);
+                    if (key !== 'MULTI_DAY') setValue('endDate', '');
+                  }}
+                  className={cn(
+                    'rounded px-3 py-1.5 text-xs font-medium transition-colors',
+                    durationType === key
+                      ? 'bg-background text-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {LEAVE_DURATION_LABELS[key]}
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              {durationType === 'SHIFT'
+                ? 'Shift counts as a fraction of a day: 8h = 1 day.'
+                : durationType === 'MULTI_DAY'
+                  ? 'Both start and end dates are counted.'
+                  : 'A single calendar day.'}
+            </p>
+          </div>
+
+          {/* Date (range or single) — stable slot, swaps picker mode in-place */}
+          <div className="space-y-2">
+            <Label className="text-sm">{durationType === 'MULTI_DAY' ? 'Date range' : 'Date'}</Label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={cn('w-full justify-start text-left font-normal', !startDate && 'text-muted-foreground')}
+                >
+                  <CalendarDays className="mr-2 h-4 w-4" />
+                  {dateLabel}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                {durationType === 'MULTI_DAY' ? (
+                  <CalendarUI
+                    mode="range"
+                    numberOfMonths={2}
+                    disabled={{ before: new Date() }}
+                    modifiers={{
+                      approved: bookedDates.filter((b) => b.status === 'APPROVED').map((b) => b.date),
+                      pending: bookedDates.filter((b) => b.status === 'PENDING').map((b) => b.date),
+                    }}
+                    modifiersClassNames={{
+                      approved: 'bg-green-100 text-green-900',
+                      pending: 'bg-amber-100 text-amber-900',
+                    }}
+                    selected={{
+                      from: startDate ? parseISO(startDate) : undefined,
+                      to: endDate ? parseISO(endDate) : undefined,
+                    }}
+                    onSelect={(range) => {
+                      setValue('startDate', range?.from ? toDateStr(range.from) : '');
+                      setValue('endDate', range?.to ? toDateStr(range.to) : '');
+                    }}
+                  />
+                ) : (
+                  <CalendarUI
+                    mode="single"
+                    disabled={{ before: new Date() }}
+                    modifiers={{
+                      approved: bookedDates.filter((b) => b.status === 'APPROVED').map((b) => b.date),
+                      pending: bookedDates.filter((b) => b.status === 'PENDING').map((b) => b.date),
+                    }}
+                    modifiersClassNames={{
+                      approved: 'bg-green-100 text-green-900',
+                      pending: 'bg-amber-100 text-amber-900',
+                    }}
+                    selected={startDate ? parseISO(startDate) : undefined}
+                    onSelect={(d) => setValue('startDate', d ? toDateStr(d) : '')}
+                  />
+                )}
+                <div className="border-t px-3 py-2 text-[11px] text-muted-foreground flex gap-3">
+                  <span className="flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-sm bg-green-200 inline-block" />
+                    Your approved leave
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-sm bg-amber-200 inline-block" />
+                    Your pending leave
                   </span>
                 </div>
-                <p className='text-sm text-blue-700 mt-1'>
-                  Available: {getAvailableLeaves(selectedLeaveType)} days
-                  {requestedDays > 0 && (
-                    <span className='ml-2'>| Requesting: {requestedDays} days</span>
-                  )}
-                </p>
-              </div>
+              </PopoverContent>
+            </Popover>
+            <input type="hidden" {...register('startDate', { required: true })} />
+            {durationType === 'MULTI_DAY' && (
+              <input type="hidden" {...register('endDate', { required: true })} />
             )}
           </div>
 
-          {/* Duration Type */}
-          <div className='space-y-2'>
-            <Label>Duration</Label>
-            <Controller
-              name='durationType'
-              control={control}
-              render={() => (
-                <Select
-                  value={durationType}
-                  onValueChange={(value: LeaveDurationType) => setDurationType(value)}
-                >
-                  <SelectTrigger className='w-full'>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(LEAVE_DURATION_LABELS) as LeaveDurationType[]).map((key) => (
-                      <SelectItem key={key} value={key}>
-                        {LEAVE_DURATION_LABELS[key]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-          </div>
-
-          {durationType === 'MULTI_DAY' ? (
-            <div className='grid md:grid-cols-2 gap-4'>
-              <div className='space-y-2'>
-                <Label htmlFor='startDate'>Start Date</Label>
-                <Input id='startDate' type='date' {...register('startDate', { required: true })} required />
-                {errors.startDate && <p className='text-red-500'>Start date is required</p>}
-              </div>
-              <div className='space-y-2'>
-                <Label htmlFor='endDate'>End Date</Label>
-                <Input id='endDate' type='date' {...register('endDate', { required: true })} required />
-                {errors.endDate && <p className='text-red-500'>End date is required</p>}
-              </div>
-            </div>
-          ) : (
-            <div className='space-y-2'>
-              <Label htmlFor='startDate'>Date</Label>
-              <Input id='startDate' type='date' {...register('startDate', { required: true })} required />
-              {errors.startDate && <p className='text-red-500'>Date is required</p>}
-            </div>
-          )}
-
+          {/* Shift times — only when SHIFT; same top-margin so form doesn't jump */}
           {durationType === 'SHIFT' && (
-            <div className='grid md:grid-cols-2 gap-4'>
-              <div className='space-y-2'>
-                <Label htmlFor='shiftStartTime'>Shift Start Time</Label>
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="shiftStartTime" className="text-sm">Shift Start</Label>
                 <Input
-                  id='shiftStartTime'
-                  type='time'
+                  id="shiftStartTime"
+                  type="time"
                   {...register('shiftStartTime', { required: durationType === 'SHIFT' })}
-                  required
                 />
               </div>
-              <div className='space-y-2'>
-                <Label htmlFor='shiftEndTime'>Shift End Time</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="shiftEndTime" className="text-sm">Shift End</Label>
                 <Input
-                  id='shiftEndTime'
-                  type='time'
+                  id="shiftEndTime"
+                  type="time"
                   {...register('shiftEndTime', { required: durationType === 'SHIFT' })}
-                  required
                 />
               </div>
             </div>
           )}
 
-          <div className='space-y-2'>
-            <Label htmlFor='reason' className=''>
-              Reason for Leave
-            </Label>
+          {/* Live balance summary — single consolidated line */}
+          {selectedLeaveType && (
+            <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                <strong>{LEAVE_TYPE_LABELS[selectedLeaveType]}</strong>
+              </span>
+              <span>Available: <strong>{getAvailableLeaves(selectedLeaveType)}</strong></span>
+              {requestedDays > 0 && (
+                <>
+                  <span>− Requesting: <strong>{requestedDays}</strong></span>
+                  <span>
+                    = Remaining:{' '}
+                    <strong
+                      className={cn(
+                        getAvailableLeaves(selectedLeaveType) - requestedDays < 0
+                          ? 'text-red-600'
+                          : 'text-blue-900'
+                      )}
+                    >
+                      {getAvailableLeaves(selectedLeaveType) - requestedDays}
+                    </strong>
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label htmlFor="reason" className="text-sm">Reason for Leave</Label>
             <Textarea
-              id='reason'
+              id="reason"
               {...register('reason', { required: true })}
-              placeholder='Please provide a detailed reason for your leave request...'
-              className='   placeholder:text-gray-500'
+              placeholder="Please provide a detailed reason for your leave request..."
               rows={3}
               required
             />
-            {errors.reason && (
-              <p className='text-red-500'>Reason is required</p>
-            )}
+            {errors.reason && <p className="text-red-500 text-sm">Reason is required</p>}
           </div>
 
-          {/* Validation Error */}
           {validationError && (
-            <div className='bg-red-50 border border-red-200 rounded-lg p-3'>
-              <div className='flex items-center gap-2'>
-                <AlertCircle className='h-4 w-4 text-red-600' />
-                <span className='text-sm font-medium text-red-900'>
-                  Leave Request Error
-                </span>
-              </div>
-              <p className='text-sm text-red-700 mt-1'>
-                {validationError}
-              </p>
+            <div className="bg-red-50 border border-red-200 rounded-md p-3 flex items-start gap-2">
+              <AlertCircle className="h-4 w-4 text-red-600 mt-0.5" />
+              <p className="text-sm text-red-700">{validationError}</p>
             </div>
           )}
 
-          <Button
-            disabled={isCreating || !!validationError}
-            type='submit'
-            className='w-full'
-          >
+          <Button disabled={isCreating || !!validationError} type="submit" className="w-full">
             Submit Leave Request
-            {isCreating && (
-              <LoaderCircle className='w-4 h-4 ml-2 animate-spin' />
-            )}
+            {isCreating && <LoaderCircle className="w-4 h-4 ml-2 animate-spin" />}
           </Button>
         </form>
       </CardContent>

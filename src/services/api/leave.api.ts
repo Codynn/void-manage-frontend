@@ -106,6 +106,25 @@ export const useGetLeaveStats = () => {
   });
 };
 
+export const useCancelMyLeaveRequest = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (leaveId: string) => {
+      const response = await API.post(`/leaves/${leaveId}/cancel`);
+      return response.data;
+    },
+    onSuccess: () => {
+      toast.success("Leave request cancelled");
+      queryClient.invalidateQueries({ queryKey: ["myLeaveRequests"] });
+      queryClient.invalidateQueries({ queryKey: ["myLeaveRequestsPaginated"] });
+      queryClient.invalidateQueries({ queryKey: ["userData"] });
+    },
+    onError: (error: any) => {
+      toast.error(error?.response?.data?.message || "Failed to cancel leave");
+    },
+  });
+};
+
 export const useGetMyLeaveRequests = () => {
   return useQuery({
     queryKey: ["myLeaveRequests"],

@@ -49,7 +49,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -248,6 +247,27 @@ const AdminLeavePage = () => {
       default:
         return "secondary";
     }
+  };
+
+  const getStatusClasses = (status: string) => {
+    switch (status) {
+      case "APPROVED":
+        return "bg-green-50 text-green-800 border-green-300";
+      case "REJECTED":
+        return "bg-red-50 text-red-800 border-red-300";
+      case "PENDING":
+        return "bg-amber-50 text-amber-800 border-amber-300";
+      default:
+        return "bg-gray-50 text-gray-700 border-gray-300";
+    }
+  };
+
+  // Compute intern's remaining balance for the leave type on this request.
+  const getRemainingForRequest = (leave: ILeaveRequest) => {
+    const assigned: any[] = (leave.intern as any)?.assignedLeaves || [];
+    const match = assigned.find((l) => l.leaveType === leave.leaveType);
+    if (!match) return null;
+    return (match.totalLeavesAvailable || 0) - (match.takenLeaves || 0);
   };
 
   const formatDate = (dateString: string) => {
@@ -556,53 +576,36 @@ const AdminLeavePage = () => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <Card className="p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Total</p>
-              <p className="text-2xl font-bold"> {stats.total || 0}</p>
-            </div>
-            <div className="h-8 w-8 bg-gray-100 rounded-lg flex items-center justify-center">
-              <TrendingUp className="h-4 w-4 text-gray-700" />
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Pending</p>
-              <p className="text-2xl font-bold"> {stats.pending || 0}</p>
-            </div>
-            <div className="h-8 w-8 bg-gray-100 rounded-lg flex items-center justify-center">
-              <Clock className="h-4 w-4 text-gray-700" />
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Approved</p>
-              <p className="text-2xl font-bold"> {stats.approved || 0}</p>
-            </div>
-            <div className="h-8 w-8 bg-gray-100 rounded-lg flex items-center justify-center">
-              <CheckCircle className="h-4 w-4 text-gray-700" />
-            </div>
-          </div>
-        </Card>
-
-        <Card className="p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600">Rejected</p>
-              <p className="text-2xl font-bold"> {stats.rejected || 0}</p>
-            </div>
-            <div className="h-8 w-8 bg-gray-100 rounded-lg flex items-center justify-center">
-              <XCircle className="h-4 w-4 text-gray-700" />
-            </div>
-          </div>
-        </Card>
+        {([
+          { key: "ALL", label: "Total", value: stats.total || 0, Icon: TrendingUp, accent: "bg-gray-100 text-gray-700" },
+          { key: "PENDING", label: "Pending", value: stats.pending || 0, Icon: Clock, accent: "bg-amber-100 text-amber-700" },
+          { key: "APPROVED", label: "Approved", value: stats.approved || 0, Icon: CheckCircle, accent: "bg-green-100 text-green-700" },
+          { key: "REJECTED", label: "Rejected", value: stats.rejected || 0, Icon: XCircle, accent: "bg-red-100 text-red-700" },
+        ] as const).map((chip) => {
+          const active = filters.status === chip.key;
+          return (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={() => updateFilters({ status: chip.key as FilterStatus })}
+              className={`text-left rounded-xl border p-4 transition-all ${
+                active
+                  ? "border-gray-900 ring-2 ring-gray-900/10 bg-white shadow-sm"
+                  : "border-gray-200 bg-white hover:border-gray-400"
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600">{chip.label}</p>
+                  <p className="text-2xl font-bold">{chip.value}</p>
+                </div>
+                <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${chip.accent}`}>
+                  <chip.Icon className="h-4 w-4" />
+                </div>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {/* Leave Requests */}
@@ -666,9 +669,7 @@ const AdminLeavePage = () => {
                           </h3>
                           <Badge
                             variant="outline"
-                            className={`text-xs px-2 py-0.5 flex-shrink-0 border ${getStatusBadgeVariant(leave.status) === 'default' ? 'bg-gray-50 text-gray-900 border-gray-300' :
-                              getStatusBadgeVariant(leave.status) === 'destructive' ? 'bg-gray-100 text-gray-900 border-gray-400' :
-                              'bg-white text-gray-800 border-gray-500'}`}
+                            className={`text-xs px-2 py-0.5 flex-shrink-0 border ${getStatusClasses(leave.status)}`}
                           >
                             {leave.status === "APPROVED" && <CheckCircle className="w-3 h-3 mr-1" />}
                             {leave.status === "REJECTED" && <XCircle className="w-3 h-3 mr-1" />}
@@ -677,7 +678,7 @@ const AdminLeavePage = () => {
                           </Badge>
                         </div>
 
-                        <div className="flex items-center gap-4 text-xs text-gray-600">
+                        <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
                           <span className="flex items-center gap-1">
                             <Calendar className="h-3 w-3" />
                             {formatDate(leave.startDate)} - {formatDate(leave.endDate)}
@@ -688,6 +689,19 @@ const AdminLeavePage = () => {
                               ? LEAVE_TYPE_LABELS[leave.leaveType as LeaveType]
                               : 'General Leave'}
                           </span>
+                          {(() => {
+                            const remaining = getRemainingForRequest(leave);
+                            if (remaining === null) return null;
+                            const afterApproval = remaining - (leave.status === "PENDING" ? 0 : 0);
+                            // When PENDING, quota is already consumed at submission, so remaining
+                            // already reflects what the user has left AFTER approval. Show that plainly.
+                            const warn = leave.status === "PENDING" && afterApproval < 0;
+                            return (
+                              <span className={warn ? "text-red-600 font-medium" : "text-gray-700"}>
+                                Balance left after this: <strong>{afterApproval}</strong>
+                              </span>
+                            );
+                          })()}
                         </div>
                       </div>
                     </div>
@@ -721,6 +735,95 @@ const AdminLeavePage = () => {
                         </>
                       )}
 
+                      {/* View details inline — primary secondary action */}
+                      <Dialog>
+                        <DialogTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setSelectedLeave(leave)}
+                            className="h-7 px-2 text-xs text-gray-600 hover:bg-gray-100"
+                          >
+                            <Eye className="h-3 w-3 mr-1" />
+                            Details
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className="max-w-2xl">
+                          <DialogHeader>
+                            <DialogTitle className="flex items-center gap-2">
+                              <FileText className="h-5 w-5" />
+                              Leave Request Details
+                            </DialogTitle>
+                          </DialogHeader>
+                          {selectedLeave && (
+                            <div className="space-y-4 mt-4">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <Card className="border border-gray-200">
+                                  <CardHeader className="pb-2">
+                                    <CardTitle className="text-sm">Intern Information</CardTitle>
+                                  </CardHeader>
+                                  <CardContent className="space-y-2">
+                                    <div>
+                                      <p className="text-xs text-gray-500">Name</p>
+                                      <p className="font-medium">{selectedLeave.intern.username}</p>
+                                    </div>
+                                    <div>
+                                      <p className="text-xs text-gray-500">Email</p>
+                                      <p className="text-sm">{selectedLeave.intern.email}</p>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                                <Card className="border border-gray-200">
+                                  <CardHeader className="pb-2">
+                                    <CardTitle className="text-sm">Leave Details</CardTitle>
+                                  </CardHeader>
+                                  <CardContent className="space-y-2">
+                                    <div className="grid grid-cols-2 gap-2">
+                                      <div>
+                                        <p className="text-xs text-gray-500">Start</p>
+                                        <p className="text-sm font-medium">{formatDate(selectedLeave.startDate)}</p>
+                                      </div>
+                                      <div>
+                                        <p className="text-xs text-gray-500">End</p>
+                                        <p className="text-sm font-medium">{formatDate(selectedLeave.endDate)}</p>
+                                      </div>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-2">
+                                      <div>
+                                        <p className="text-xs text-gray-500">Duration</p>
+                                        <p className="font-medium">{selectedLeave.days} days</p>
+                                      </div>
+                                      <div>
+                                        <p className="text-xs text-gray-500">Status</p>
+                                        <Badge variant={getStatusBadgeVariant(selectedLeave.status)}>{selectedLeave.status}</Badge>
+                                      </div>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              </div>
+                              <Card className="border border-gray-200">
+                                <CardHeader className="pb-2">
+                                  <CardTitle className="text-sm">Reason</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                  <p className="text-sm text-gray-700 whitespace-pre-wrap">{selectedLeave.reason}</p>
+                                </CardContent>
+                              </Card>
+                              {selectedLeave.status === "REJECTED" && selectedLeave.reviewComment && (
+                                <Card className="border border-red-200 bg-red-50">
+                                  <CardHeader className="pb-2">
+                                    <CardTitle className="text-sm text-red-800">Rejection Reason</CardTitle>
+                                  </CardHeader>
+                                  <CardContent>
+                                    <p className="text-sm text-red-700 whitespace-pre-wrap">{selectedLeave.reviewComment}</p>
+                                  </CardContent>
+                                </Card>
+                              )}
+                            </div>
+                          )}
+                        </DialogContent>
+                      </Dialog>
+
                       {/* More Actions Dropdown */}
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -733,142 +836,6 @@ const AdminLeavePage = () => {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-36">
-                          <Dialog>
-                            <DialogTrigger asChild>
-                              <DropdownMenuItem
-                                onSelect={(e) => {
-                                  e.preventDefault();
-                                  setSelectedLeave(leave);
-                                }}
-                              >
-                                <Eye className="h-4 w-4 mr-2" />
-                                View Details
-                              </DropdownMenuItem>
-                            </DialogTrigger>
-                            <DialogContent className="max-w-2xl">
-                              <DialogHeader>
-                                <DialogTitle className="flex items-center gap-2">
-                                  <FileText className="h-5 w-5" />
-                                  Leave Request Details
-                                </DialogTitle>
-                              </DialogHeader>
-                              {selectedLeave && (
-                                <div className="space-y-4 mt-4">
-                                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <Card className="border border-gray-200">
-                                      <CardHeader className="pb-2">
-                                        <CardTitle className="text-sm">
-                                          Intern Information
-                                        </CardTitle>
-                                      </CardHeader>
-                                      <CardContent className="space-y-2">
-                                        <div>
-                                          <p className="text-xs text-gray-500">
-                                            Name
-                                          </p>
-                                          <p className="font-medium">
-                                            {selectedLeave.intern.username}
-                                          </p>
-                                        </div>
-                                        <div>
-                                          <p className="text-xs text-gray-500">
-                                            Email
-                                          </p>
-                                          <p className="text-sm">
-                                            {selectedLeave.intern.email}
-                                          </p>
-                                        </div>
-                                      </CardContent>
-                                    </Card>
-
-                                    <Card className="border border-gray-200">
-                                      <CardHeader className="pb-2">
-                                        <CardTitle className="text-sm">
-                                          Leave Details
-                                        </CardTitle>
-                                      </CardHeader>
-                                      <CardContent className="space-y-2">
-                                        <div className="grid grid-cols-2 gap-2">
-                                          <div>
-                                            <p className="text-xs text-gray-500">
-                                              Start
-                                            </p>
-                                            <p className="text-sm font-medium">
-                                              {formatDate(
-                                                selectedLeave.startDate
-                                              )}
-                                            </p>
-                                          </div>
-                                          <div>
-                                            <p className="text-xs text-gray-500">
-                                              End
-                                            </p>
-                                            <p className="text-sm font-medium">
-                                              {formatDate(
-                                                selectedLeave.endDate
-                                              )}
-                                            </p>
-                                          </div>
-                                        </div>
-                                        <div className="grid grid-cols-2 gap-2">
-                                          <div>
-                                            <p className="text-xs text-gray-500">
-                                              Duration
-                                            </p>
-                                            <p className="font-medium">
-                                              {selectedLeave.days} days
-                                            </p>
-                                          </div>
-                                          <div>
-                                            <p className="text-xs text-gray-500">
-                                              Status
-                                            </p>
-                                            <Badge
-                                              variant={getStatusBadgeVariant(
-                                                selectedLeave.status
-                                              )}
-                                            >
-                                              {selectedLeave.status}
-                                            </Badge>
-                                          </div>
-                                        </div>
-                                      </CardContent>
-                                    </Card>
-                                  </div>
-
-                                  <Card className="border border-gray-200">
-                                    <CardHeader className="pb-2">
-                                      <CardTitle className="text-sm">
-                                        Reason
-                                      </CardTitle>
-                                    </CardHeader>
-                                    <CardContent>
-                                      <p className="text-sm text-gray-700 whitespace-pre-wrap">
-                                        {selectedLeave.reason}
-                                      </p>
-                                    </CardContent>
-                                  </Card>
-
-                                  {selectedLeave.status === "REJECTED" && selectedLeave.reviewComment && (
-                                    <Card className="border border-red-200 bg-red-50">
-                                      <CardHeader className="pb-2">
-                                        <CardTitle className="text-sm text-red-800">
-                                          Rejection Reason
-                                        </CardTitle>
-                                      </CardHeader>
-                                      <CardContent>
-                                        <p className="text-sm text-red-700 whitespace-pre-wrap">
-                                          {selectedLeave.reviewComment}
-                                        </p>
-                                      </CardContent>
-                                    </Card>
-                                  )}
-                                </div>
-                              )}
-                            </DialogContent>
-                          </Dialog>
-
-                          <DropdownMenuSeparator />
                           <DropdownMenuItem
                             onClick={() => handleDeleteLeave(leave._id)}
                             disabled={deleteLeaveRequest.isPending}

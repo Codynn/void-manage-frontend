@@ -2,11 +2,21 @@ import {
   useGetPhasesByInternId,
   useGetPhaseTemplates,
   useAssignPhaseTemplate,
+  useDeletePhase,
 } from "@/services/api/milestone.api";
 import type { IUserData } from "@/types/user.type";
 import type { IUserPhase } from "@/types/milestone.type";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Flag } from "lucide-react";
+import { Button } from "../ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
+import { Flag, Trash2, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import MilestoneStats from "./MilestoneStats";
@@ -25,6 +35,9 @@ const MilestoneSection = ({ userData }: { userData: IUserData }) => {
   const { data: templateResponse, isLoading: templatesLoading } =
     useGetPhaseTemplates();
   const assignTemplateMutation = useAssignPhaseTemplate();
+  const deletePhaseMutation = useDeletePhase();
+  const [removeOpen, setRemoveOpen] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
 
   const phases: IUserPhase[] = phasesResponse?.data?.items || [];
   const templates = templateResponse || [];
@@ -62,6 +75,18 @@ const MilestoneSection = ({ userData }: { userData: IUserData }) => {
       checkpoints: checkpointsWithLocalState,
     };
   });
+
+  const handleRemoveAllPhases = async () => {
+    if (!phases.length) return;
+    setIsRemoving(true);
+    try {
+      await Promise.all(phases.map((p) => deletePhaseMutation.mutateAsync(p._id)));
+      queryClient.invalidateQueries({ queryKey: ["phases", "intern", userData._id] });
+      setRemoveOpen(false);
+    } finally {
+      setIsRemoving(false);
+    }
+  };
 
   const handleAssignTemplate = async () => {
     if (!selectedTemplateId || !userData._id) return;
@@ -126,19 +151,59 @@ const MilestoneSection = ({ userData }: { userData: IUserData }) => {
             Milestones
           </CardTitle>
 
-          <AssignTemplateDialog
-            open={assignTemplateOpen}
-            onOpenChange={setAssignTemplateOpen}
-            templates={templates}
-            templatesLoading={templatesLoading}
-            selectedTemplateId={selectedTemplateId}
-            onTemplateChange={setSelectedTemplateId}
-            onAssign={handleAssignTemplate}
-            isAssigning={assignTemplateMutation.isPending}
-            userName={userData.username}
-          />
+          <div className="flex items-center gap-2">
+            {phases.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 border-destructive text-destructive hover:bg-destructive/10"
+                onClick={() => setRemoveOpen(true)}
+              >
+                <Trash2 className="h-3 w-3 mr-1" />
+                Remove All
+              </Button>
+            )}
+            <AssignTemplateDialog
+              open={assignTemplateOpen}
+              onOpenChange={setAssignTemplateOpen}
+              templates={templates}
+              templatesLoading={templatesLoading}
+              selectedTemplateId={selectedTemplateId}
+              onTemplateChange={setSelectedTemplateId}
+              onAssign={handleAssignTemplate}
+              isAssigning={assignTemplateMutation.isPending}
+              userName={userData.username}
+            />
+          </div>
         </div>
       </CardHeader>
+
+      <Dialog open={removeOpen} onOpenChange={setRemoveOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Remove all assigned phases?</DialogTitle>
+            <DialogDescription>
+              This will delete all {phases.length} phase(s) and their checkpoints for{" "}
+              {userData.username}. This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRemoveOpen(false)} disabled={isRemoving}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleRemoveAllPhases} disabled={isRemoving}>
+              {isRemoving ? (
+                <>
+                  <LoaderCircle className="h-4 w-4 mr-2 animate-spin" />
+                  Removing...
+                </>
+              ) : (
+                "Remove All"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <CardContent className="space-y-4">
         {/* Stats Overview */}
         <MilestoneStats

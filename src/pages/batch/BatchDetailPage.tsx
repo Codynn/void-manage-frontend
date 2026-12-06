@@ -3,7 +3,7 @@ import TitleHeader from "@/components/layout/TitleHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useGetBatchById } from "@/services/api/batch.api";
-import { Layers, Calendar, Users } from "lucide-react";
+import { Calendar, Users } from "lucide-react";
 
 const BatchDetailPage = () => {
   const { batchId } = useParams();

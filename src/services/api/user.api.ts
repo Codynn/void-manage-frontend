@@ -77,6 +77,8 @@ export const useCreateUser = () => {
       username: string;
       role: string;
       department?: string;
+      college?: string;
+      batch?: string;
       designation?: string;
       displayOrder?: number;
       contractTemplate?: string | null;

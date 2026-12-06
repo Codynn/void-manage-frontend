@@ -10,7 +10,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
   Eye,
@@ -30,7 +29,7 @@ interface UserCardProps {
   showDeleteOption?: boolean;
 }
 
-const UserCard = ({ user, showDeleteOption = false }: UserCardProps) => {
+const UserCard = ({ user, showDeleteOption: _showDeleteOption = false }: UserCardProps) => {
   const { data: userData } = useGetUserData();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const deleteUserMutation = useDeleteUser();

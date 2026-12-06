@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import TitleHeader from "@/components/layout/TitleHeader";
 import AnalyticsFilters from "@/components/analytics/AnalyticsFilters";
 import StatCard from "@/components/analytics/StatCard";
@@ -12,7 +11,6 @@ import AnalyticsSubNav from "@/components/analytics/AnalyticsSubNav";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const OverviewAnalyticsPage = () => {
-  const navigate = useNavigate();
   const [query, setQuery] = useState<AnalyticsQuery>({ range: "today" });
   const { data, isLoading } = useOverviewAnalytics(query);
 

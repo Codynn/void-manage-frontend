@@ -3,7 +3,7 @@ import TitleHeader from "@/components/layout/TitleHeader";
 import AnalyticsFilters from "@/components/analytics/AnalyticsFilters";
 import StatCard from "@/components/analytics/StatCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+
 import { useAttendanceAnalytics } from "@/services/api/analytics.api";
 import type { AnalyticsQuery } from "@/types/analytics.type";
 import { Clock, Users, AlertTriangle, Flag } from "lucide-react";

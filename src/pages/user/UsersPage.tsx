@@ -1,36 +1,89 @@
 import { useState, useMemo } from "react";
 import TitleHeader from "@/components/layout/TitleHeader";
 import { useGetUsers } from "@/services/api/user.api";
+import { useGetColleges } from "@/services/api/college.api";
+import { useGetBatches } from "@/services/api/batch.api";
+import { useGetDepartments } from "@/services/api/department.api";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import UserStats from "@/components/user/UserStats";
 import UserGrid from "@/components/user/UserGrid";
 import MentorInternGrid from "@/components/user/MentorInternGrid";
 import AddUserDialog from "@/components/user/AddUserDialog";
 import BulkUploadUsersDialog from "@/components/user/BulkUploadUsersDialog";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import type { IUserData } from "@/types/user.type";
 
 const USERS_PER_PAGE = 9;
+const NONE = "__all__";
 
-const                UsersPage = () => {
+const UsersPage = () => {
   const [activeTab, setActiveTab] = useState("all");
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [collegeFilter, setCollegeFilter] = useState(NONE);
+  const [batchFilter, setBatchFilter] = useState(NONE);
+  const [departmentFilter, setDepartmentFilter] = useState(NONE);
 
   const { data: usersResponse, isLoading: usersLoading } = useGetUsers();
+  const { data: colleges } = useGetColleges();
+  const { data: batches } = useGetBatches();
+  const { data: departments } = useGetDepartments();
 
   const currentUserRole = "ADMIN";
 
   const usersList = usersResponse?.items || [];
+
+  const searchFiltered = useMemo(() => {
+    let list = usersList;
+    if (searchTerm) {
+      const q = searchTerm.toLowerCase();
+      list = list.filter((u: IUserData) =>
+        u.username.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+      );
+    }
+    if (collegeFilter !== NONE) {
+      list = list.filter((u: IUserData) => {
+        const cid = typeof u.college === "object" ? u.college?._id : u.college;
+        return cid === collegeFilter;
+      });
+    }
+    if (batchFilter !== NONE) {
+      list = list.filter((u: IUserData) => {
+        const bid = typeof u.batch === "object" ? u.batch?._id : u.batch;
+        return bid === batchFilter;
+      });
+    }
+    if (departmentFilter !== NONE) {
+      list = list.filter((u: IUserData) => {
+        const did = typeof u.department === "object" ? u.department?._id : u.department;
+        return did === departmentFilter;
+      });
+    }
+    return list;
+  }, [usersList, searchTerm, collegeFilter, batchFilter, departmentFilter]);
+
   const filteredUsers = useMemo(
     () => ({
-      all: usersList,
-      mentors: usersList.filter((user: IUserData) => user.role === "MENTOR"),
-      interns: usersList.filter((user: IUserData) => user.role === "INTERN"),
-      admins: usersList.filter((user: IUserData) => user.role === "ADMIN"),
+      all: searchFiltered,
+      mentors: searchFiltered.filter((user: IUserData) => user.role === "MENTOR"),
+      interns: searchFiltered.filter((user: IUserData) => user.role === "INTERN"),
+      admins: searchFiltered.filter((user: IUserData) => user.role === "ADMIN"),
     }),
-    [usersList]
+    [searchFiltered]
   );
+
+  const hasActiveFilters = searchTerm || collegeFilter !== NONE || batchFilter !== NONE || departmentFilter !== NONE;
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setCollegeFilter(NONE);
+    setBatchFilter(NONE);
+    setDepartmentFilter(NONE);
+    setCurrentPage(1);
+  };
 
   const mentorInternPairs = useMemo(() => {
     return filteredUsers.mentors.map((mentor: IUserData) => {
@@ -138,6 +191,50 @@ const                UsersPage = () => {
       </div>
 
       <UserStats usersList={usersList} />
+
+      <div className="flex flex-col sm:flex-row flex-wrap items-start sm:items-end gap-3">
+        <div className="relative flex-1 min-w-[200px] max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search by name or email..."
+            value={searchTerm}
+            onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
+            className="pl-10"
+          />
+        </div>
+        <Select value={collegeFilter} onValueChange={(v) => { setCollegeFilter(v); setCurrentPage(1); }}>
+          <SelectTrigger className="w-[160px]"><SelectValue placeholder="All Colleges" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NONE}>All Colleges</SelectItem>
+            {colleges?.map((c) => (
+              <SelectItem key={c._id} value={c._id}>{c.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={batchFilter} onValueChange={(v) => { setBatchFilter(v); setCurrentPage(1); }}>
+          <SelectTrigger className="w-[160px]"><SelectValue placeholder="All Batches" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NONE}>All Batches</SelectItem>
+            {batches?.map((b) => (
+              <SelectItem key={b._id} value={b._id}>{b.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={departmentFilter} onValueChange={(v) => { setDepartmentFilter(v); setCurrentPage(1); }}>
+          <SelectTrigger className="w-[160px]"><SelectValue placeholder="All Departments" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NONE}>All Departments</SelectItem>
+            {departments?.map((d) => (
+              <SelectItem key={d._id} value={d._id}>{d.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {hasActiveFilters && (
+          <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-1 text-muted-foreground">
+            <X className="h-3.5 w-3.5" />Clear
+          </Button>
+        )}
+      </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
         <TabsList className="grid w-full grid-cols-5">

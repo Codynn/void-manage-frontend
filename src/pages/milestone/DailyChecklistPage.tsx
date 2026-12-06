@@ -213,7 +213,7 @@ const DailyChecklistPage = () => {
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => navigate(`/admin/milestones/edit-assigned-task/${task._id}`)}
+                      onClick={() => navigate(`/admin/milestones/edit-task/${task._id}`)}
                       className="flex items-center gap-1"
                     >
                       <Edit className="h-3 w-3" />

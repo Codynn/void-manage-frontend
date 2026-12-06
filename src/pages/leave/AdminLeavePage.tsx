@@ -49,6 +49,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
@@ -73,7 +74,11 @@ const AdminLeavePage = () => {
   // Translate the "timeframe" preset into concrete dates the backend understands
   const getTimeframeRange = (timeframe: FilterTimeframe) => {
     const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfToday = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+    );
 
     switch (timeframe) {
       case "THIS_WEEK": {
@@ -112,7 +117,7 @@ const AdminLeavePage = () => {
   const queryClient = useQueryClient();
 
   const [selectedLeave, setSelectedLeave] = useState<ILeaveRequest | null>(
-    null
+    null,
   );
   const [rejectTarget, setRejectTarget] = useState<ILeaveRequest | null>(null);
   const [rejectReason, setRejectReason] = useState("");
@@ -197,14 +202,14 @@ const AdminLeavePage = () => {
       leaveRequests?.items?.map((leave: ILeaveRequest) => leave.intern) || [];
     return interns.filter(
       (intern: any, index: number, self: any[]) =>
-        index === self.findIndex((i: any) => i._id === intern._id)
+        index === self.findIndex((i: any) => i._id === intern._id),
     );
   }, [leaveRequests?.items]);
 
   const handleStatusUpdate = async (
     leaveId: string,
     status: "APPROVED" | "REJECTED",
-    reviewComment?: string
+    reviewComment?: string,
   ) => {
     try {
       await updateLeaveStatus.mutateAsync({ leaveId, status, reviewComment });
@@ -224,7 +229,7 @@ const AdminLeavePage = () => {
   const handleDeleteLeave = async (leaveId: string) => {
     if (
       window.confirm(
-        "Are you sure you want to delete this leave request? This action cannot be undone."
+        "Are you sure you want to delete this leave request? This action cannot be undone.",
       )
     ) {
       try {
@@ -576,18 +581,46 @@ const AdminLeavePage = () => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        {([
-          { key: "ALL", label: "Total", value: stats.total || 0, Icon: TrendingUp, accent: "bg-gray-100 text-gray-700" },
-          { key: "PENDING", label: "Pending", value: stats.pending || 0, Icon: Clock, accent: "bg-amber-100 text-amber-700" },
-          { key: "APPROVED", label: "Approved", value: stats.approved || 0, Icon: CheckCircle, accent: "bg-green-100 text-green-700" },
-          { key: "REJECTED", label: "Rejected", value: stats.rejected || 0, Icon: XCircle, accent: "bg-red-100 text-red-700" },
-        ] as const).map((chip) => {
+        {(
+          [
+            {
+              key: "ALL",
+              label: "Total",
+              value: stats.total || 0,
+              Icon: TrendingUp,
+              accent: "bg-gray-100 text-gray-700",
+            },
+            {
+              key: "PENDING",
+              label: "Pending",
+              value: stats.pending || 0,
+              Icon: Clock,
+              accent: "bg-amber-100 text-amber-700",
+            },
+            {
+              key: "APPROVED",
+              label: "Approved",
+              value: stats.approved || 0,
+              Icon: CheckCircle,
+              accent: "bg-green-100 text-green-700",
+            },
+            {
+              key: "REJECTED",
+              label: "Rejected",
+              value: stats.rejected || 0,
+              Icon: XCircle,
+              accent: "bg-red-100 text-red-700",
+            },
+          ] as const
+        ).map((chip) => {
           const active = filters.status === chip.key;
           return (
             <button
               key={chip.key}
               type="button"
-              onClick={() => updateFilters({ status: chip.key as FilterStatus })}
+              onClick={() =>
+                updateFilters({ status: chip.key as FilterStatus })
+              }
               className={`text-left rounded-xl border p-4 transition-all ${
                 active
                   ? "border-gray-900 ring-2 ring-gray-900/10 bg-white shadow-sm"
@@ -599,7 +632,9 @@ const AdminLeavePage = () => {
                   <p className="text-sm text-gray-600">{chip.label}</p>
                   <p className="text-2xl font-bold">{chip.value}</p>
                 </div>
-                <div className={`h-8 w-8 rounded-lg flex items-center justify-center ${chip.accent}`}>
+                <div
+                  className={`h-8 w-8 rounded-lg flex items-center justify-center ${chip.accent}`}
+                >
                   <chip.Icon className="h-4 w-4" />
                 </div>
               </div>
@@ -671,9 +706,15 @@ const AdminLeavePage = () => {
                             variant="outline"
                             className={`text-xs px-2 py-0.5 flex-shrink-0 border ${getStatusClasses(leave.status)}`}
                           >
-                            {leave.status === "APPROVED" && <CheckCircle className="w-3 h-3 mr-1" />}
-                            {leave.status === "REJECTED" && <XCircle className="w-3 h-3 mr-1" />}
-                            {leave.status === "PENDING" && <Clock className="w-3 h-3 mr-1" />}
+                            {leave.status === "APPROVED" && (
+                              <CheckCircle className="w-3 h-3 mr-1" />
+                            )}
+                            {leave.status === "REJECTED" && (
+                              <XCircle className="w-3 h-3 mr-1" />
+                            )}
+                            {leave.status === "PENDING" && (
+                              <Clock className="w-3 h-3 mr-1" />
+                            )}
                             {leave.status}
                           </Badge>
                         </div>
@@ -681,24 +722,37 @@ const AdminLeavePage = () => {
                         <div className="flex items-center flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
                           <span className="flex items-center gap-1">
                             <Calendar className="h-3 w-3" />
-                            {formatDate(leave.startDate)} - {formatDate(leave.endDate)}
+                            {formatDate(leave.startDate)} -{" "}
+                            {formatDate(leave.endDate)}
                           </span>
-                          <span>{leave.days} day{leave.days > 1 ? "s" : ""}</span>
+                          <span>
+                            {leave.days} day{leave.days > 1 ? "s" : ""}
+                          </span>
                           <span className="hidden sm:block">
-                            {leave.leaveType && LEAVE_TYPE_LABELS[leave.leaveType as LeaveType]
+                            {leave.leaveType &&
+                            LEAVE_TYPE_LABELS[leave.leaveType as LeaveType]
                               ? LEAVE_TYPE_LABELS[leave.leaveType as LeaveType]
-                              : 'General Leave'}
+                              : "General Leave"}
                           </span>
                           {(() => {
                             const remaining = getRemainingForRequest(leave);
                             if (remaining === null) return null;
-                            const afterApproval = remaining - (leave.status === "PENDING" ? 0 : 0);
+                            const afterApproval =
+                              remaining - (leave.status === "PENDING" ? 0 : 0);
                             // When PENDING, quota is already consumed at submission, so remaining
                             // already reflects what the user has left AFTER approval. Show that plainly.
-                            const warn = leave.status === "PENDING" && afterApproval < 0;
+                            const warn =
+                              leave.status === "PENDING" && afterApproval < 0;
                             return (
-                              <span className={warn ? "text-red-600 font-medium" : "text-gray-700"}>
-                                Balance left after this: <strong>{afterApproval}</strong>
+                              <span
+                                className={
+                                  warn
+                                    ? "text-red-600 font-medium"
+                                    : "text-gray-700"
+                                }
+                              >
+                                Balance left after this:{" "}
+                                <strong>{afterApproval}</strong>
                               </span>
                             );
                           })()}
@@ -760,42 +814,74 @@ const AdminLeavePage = () => {
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <Card className="border border-gray-200">
                                   <CardHeader className="pb-2">
-                                    <CardTitle className="text-sm">Intern Information</CardTitle>
+                                    <CardTitle className="text-sm">
+                                      Intern Information
+                                    </CardTitle>
                                   </CardHeader>
                                   <CardContent className="space-y-2">
                                     <div>
-                                      <p className="text-xs text-gray-500">Name</p>
-                                      <p className="font-medium">{selectedLeave.intern.username}</p>
+                                      <p className="text-xs text-gray-500">
+                                        Name
+                                      </p>
+                                      <p className="font-medium">
+                                        {selectedLeave.intern.username}
+                                      </p>
                                     </div>
                                     <div>
-                                      <p className="text-xs text-gray-500">Email</p>
-                                      <p className="text-sm">{selectedLeave.intern.email}</p>
+                                      <p className="text-xs text-gray-500">
+                                        Email
+                                      </p>
+                                      <p className="text-sm">
+                                        {selectedLeave.intern.email}
+                                      </p>
                                     </div>
                                   </CardContent>
                                 </Card>
                                 <Card className="border border-gray-200">
                                   <CardHeader className="pb-2">
-                                    <CardTitle className="text-sm">Leave Details</CardTitle>
+                                    <CardTitle className="text-sm">
+                                      Leave Details
+                                    </CardTitle>
                                   </CardHeader>
                                   <CardContent className="space-y-2">
                                     <div className="grid grid-cols-2 gap-2">
                                       <div>
-                                        <p className="text-xs text-gray-500">Start</p>
-                                        <p className="text-sm font-medium">{formatDate(selectedLeave.startDate)}</p>
+                                        <p className="text-xs text-gray-500">
+                                          Start
+                                        </p>
+                                        <p className="text-sm font-medium">
+                                          {formatDate(selectedLeave.startDate)}
+                                        </p>
                                       </div>
                                       <div>
-                                        <p className="text-xs text-gray-500">End</p>
-                                        <p className="text-sm font-medium">{formatDate(selectedLeave.endDate)}</p>
+                                        <p className="text-xs text-gray-500">
+                                          End
+                                        </p>
+                                        <p className="text-sm font-medium">
+                                          {formatDate(selectedLeave.endDate)}
+                                        </p>
                                       </div>
                                     </div>
                                     <div className="grid grid-cols-2 gap-2">
                                       <div>
-                                        <p className="text-xs text-gray-500">Duration</p>
-                                        <p className="font-medium">{selectedLeave.days} days</p>
+                                        <p className="text-xs text-gray-500">
+                                          Duration
+                                        </p>
+                                        <p className="font-medium">
+                                          {selectedLeave.days} days
+                                        </p>
                                       </div>
                                       <div>
-                                        <p className="text-xs text-gray-500">Status</p>
-                                        <Badge variant={getStatusBadgeVariant(selectedLeave.status)}>{selectedLeave.status}</Badge>
+                                        <p className="text-xs text-gray-500">
+                                          Status
+                                        </p>
+                                        <Badge
+                                          variant={getStatusBadgeVariant(
+                                            selectedLeave.status,
+                                          )}
+                                        >
+                                          {selectedLeave.status}
+                                        </Badge>
                                       </div>
                                     </div>
                                   </CardContent>
@@ -803,22 +889,31 @@ const AdminLeavePage = () => {
                               </div>
                               <Card className="border border-gray-200">
                                 <CardHeader className="pb-2">
-                                  <CardTitle className="text-sm">Reason</CardTitle>
+                                  <CardTitle className="text-sm">
+                                    Reason
+                                  </CardTitle>
                                 </CardHeader>
                                 <CardContent>
-                                  <p className="text-sm text-gray-700 whitespace-pre-wrap">{selectedLeave.reason}</p>
+                                  <p className="text-sm text-gray-700 whitespace-pre-wrap">
+                                    {selectedLeave.reason}
+                                  </p>
                                 </CardContent>
                               </Card>
-                              {selectedLeave.status === "REJECTED" && selectedLeave.reviewComment && (
-                                <Card className="border border-red-200 bg-red-50">
-                                  <CardHeader className="pb-2">
-                                    <CardTitle className="text-sm text-red-800">Rejection Reason</CardTitle>
-                                  </CardHeader>
-                                  <CardContent>
-                                    <p className="text-sm text-red-700 whitespace-pre-wrap">{selectedLeave.reviewComment}</p>
-                                  </CardContent>
-                                </Card>
-                              )}
+                              {selectedLeave.status === "REJECTED" &&
+                                selectedLeave.reviewComment && (
+                                  <Card className="border border-red-200 bg-red-50">
+                                    <CardHeader className="pb-2">
+                                      <CardTitle className="text-sm text-red-800">
+                                        Rejection Reason
+                                      </CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                      <p className="text-sm text-red-700 whitespace-pre-wrap">
+                                        {selectedLeave.reviewComment}
+                                      </p>
+                                    </CardContent>
+                                  </Card>
+                                )}
                             </div>
                           )}
                         </DialogContent>
@@ -941,7 +1036,10 @@ const AdminLeavePage = () => {
         </CardContent>
       </Card>
 
-      <Dialog open={!!rejectTarget} onOpenChange={(open) => !open && setRejectTarget(null)}>
+      <Dialog
+        open={!!rejectTarget}
+        onOpenChange={(open) => !open && setRejectTarget(null)}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Reject Leave Request</DialogTitle>

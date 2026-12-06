@@ -33,6 +33,8 @@ export interface IUserData {
   mustChangePassword?: boolean;
   department?: { _id: string; name: string } | string | null;
   defaultSpace?: { _id: string; name: string; location?: string } | string | null;
+  college?: { _id: string; name: string; shortName?: string } | string | null;
+  batch?: { _id: string; name: string } | string | null;
   fullName?: string;
   address?: string;
 }

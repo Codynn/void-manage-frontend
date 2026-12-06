@@ -14,7 +14,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Plus, CalendarDays, Trash2, Pencil } from "lucide-react";
+import { Plus, CalendarDays, Pencil } from "lucide-react";
+import ConfirmDeleteDialog from "@/components/common/ConfirmDeleteDialog";
 import {
   useGetLeavePolicies,
   useCreateLeavePolicy,
@@ -23,6 +24,7 @@ import {
 } from "@/services/api/leavePolicy.api";
 import { LEAVE_TYPE_LABELS, LEAVE_TYPES, type LeaveType } from "@/types/leave.type";
 import type { ILeavePolicy, ILeavePolicyLeave } from "@/types/leavePolicy.type";
+import toast from "react-hot-toast";
 
 const ALL_LEAVE_TYPES = Object.keys(LEAVE_TYPES) as LeaveType[];
 
@@ -88,12 +90,12 @@ const LeavePoliciesPage = () => {
     if (editing) {
       updatePolicy(
         { id: editing._id, name, description, leaves: leavesPayload },
-        { onSuccess: () => setDialogOpen(false) }
+        { onSuccess: () => { setDialogOpen(false); toast.success("Leave policy updated"); } }
       );
     } else {
       createPolicy(
         { name, description, leaves: leavesPayload },
-        { onSuccess: () => setDialogOpen(false) }
+        { onSuccess: () => { setDialogOpen(false); toast.success("Leave policy created"); } }
       );
     }
   };
@@ -147,14 +149,11 @@ const LeavePoliciesPage = () => {
                 <Button variant="ghost" size="icon" onClick={() => openEdit(policy)}>
                   <Pencil className="h-3.5 w-3.5" />
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-destructive"
-                  onClick={() => deletePolicy(policy._id)}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
+                <ConfirmDeleteDialog
+                  title={`Delete "${policy.name}"?`}
+                  description="This leave policy will be permanently removed. Users currently assigned this policy will not be affected."
+                  onConfirm={() => deletePolicy(policy._id)}
+                />
               </div>
             </CardContent>
           </Card>

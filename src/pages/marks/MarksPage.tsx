@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import TitleHeader from "@/components/layout/TitleHeader";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,8 @@ const scoreColor = (score: number | null) => {
 };
 
 const MarksPage = () => {
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith("/admin");
   const { data: interns, isLoading } = useGetMyInternsMarks();
   const { mutate: saveMark } = useUpsertMark();
   const [pendingCell, setPendingCell] = useState<string | null>(null);
@@ -58,7 +61,7 @@ const MarksPage = () => {
       <TitleHeader
         title="Marks"
         description="Score your interns across the evaluation categories (0-10)"
-        link="/mentor/dashboard"
+        link={isAdmin ? "/admin/dashboard" : "/mentor/dashboard"}
       />
 
       {isLoading ? (

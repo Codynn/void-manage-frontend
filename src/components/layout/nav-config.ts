@@ -16,6 +16,9 @@ import {
   Building2,
   GraduationCap,
   DoorOpen,
+  School,
+  Layers,
+  BarChart3,
 } from "lucide-react";
 
 export interface NavItem {
@@ -35,13 +38,23 @@ export interface NavGroup {
 export const ADMIN_NAV: NavGroup[] = [
   {
     label: "Overview",
-    items: [{ label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard }],
+    items: [
+      { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+      {
+        label: "Analytics",
+        href: "/admin/analytics",
+        icon: BarChart3,
+        matchPrefixes: ["/admin/analytics"],
+      },
+    ],
   },
   {
     label: "People",
     items: [
       { label: "Users", href: "/admin/users", icon: Users },
       { label: "Departments", href: "/admin/departments", icon: Building2 },
+      { label: "Colleges", href: "/admin/colleges", icon: School },
+      { label: "Batches", href: "/admin/batches", icon: Layers },
       { label: "Leave Policies", href: "/admin/leave-policies", icon: CalendarDays },
       { label: "Role Templates", href: "/admin/role-templates", icon: ClipboardCheck },
     ],

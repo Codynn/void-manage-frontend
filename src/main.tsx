@@ -45,6 +45,18 @@ import InternCertificatesPage from "./pages/certificate/InternCertificatesPage.t
 import TemplatesPage from "./pages/templates/TemplatesPage.tsx";
 import SpaceCalendarPage from "./pages/space/SpaceCalendarPage.tsx";
 import LeavePoliciesPage from "./pages/leave/LeavePoliciesPage.tsx";
+import CollegesPage from "./pages/college/CollegesPage.tsx";
+import CollegeDetailPage from "./pages/college/CollegeDetailPage.tsx";
+import BatchesPage from "./pages/batch/BatchesPage.tsx";
+import BatchDetailPage from "./pages/batch/BatchDetailPage.tsx";
+import OverviewAnalyticsPage from "./pages/analytics/OverviewAnalyticsPage.tsx";
+import AttendanceAnalyticsPage from "./pages/analytics/AttendanceAnalyticsPage.tsx";
+import LeaveAnalyticsPage from "./pages/analytics/LeaveAnalyticsPage.tsx";
+import ProjectAnalyticsPage from "./pages/analytics/ProjectAnalyticsPage.tsx";
+import MilestoneAnalyticsPage from "./pages/analytics/MilestoneAnalyticsPage.tsx";
+import SpaceAnalyticsPage from "./pages/analytics/SpaceAnalyticsPage.tsx";
+import MarksAnalyticsPage from "./pages/analytics/MarksAnalyticsPage.tsx";
+import InternAnalyticsPage from "./pages/analytics/InternAnalyticsPage.tsx";
 
 const router = createBrowserRouter([
   {
@@ -158,7 +170,70 @@ const router = createBrowserRouter([
               },
             ],
           },
-          // ✅ NEW: Timesheets route
+          {
+            path: "colleges",
+            children: [
+              {
+                path: "",
+                element: <CollegesPage />,
+              },
+              {
+                path: ":collegeId",
+                element: <CollegeDetailPage />,
+              },
+            ],
+          },
+          {
+            path: "batches",
+            children: [
+              {
+                path: "",
+                element: <BatchesPage />,
+              },
+              {
+                path: ":batchId",
+                element: <BatchDetailPage />,
+              },
+            ],
+          },
+          {
+            path: "analytics",
+            children: [
+              {
+                path: "",
+                element: <OverviewAnalyticsPage />,
+              },
+              {
+                path: "attendance",
+                element: <AttendanceAnalyticsPage />,
+              },
+              {
+                path: "leaves",
+                element: <LeaveAnalyticsPage />,
+              },
+              {
+                path: "projects",
+                element: <ProjectAnalyticsPage />,
+              },
+              {
+                path: "milestones",
+                element: <MilestoneAnalyticsPage />,
+              },
+              {
+                path: "spaces",
+                element: <SpaceAnalyticsPage />,
+              },
+              {
+                path: "marks",
+                element: <MarksAnalyticsPage />,
+              },
+              {
+                path: "intern/:internId",
+                element: <InternAnalyticsPage />,
+              },
+            ],
+          },
+          // Timesheets route
           {
             path: "timesheets",
             element: <AdminTimesheetPage />,

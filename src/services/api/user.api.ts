@@ -26,7 +26,7 @@ export const useGetUsers = () => {
   return useQuery({
     queryKey: ["users"],
     queryFn: async () => {
-      const response = await API.get("/users/allusers?all=true&limit=1000");
+      const response = await API.get("/users/allusers?limit=1000");
       return response?.data?.data || [];
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
@@ -275,7 +275,9 @@ export const useUpdatePersonalDetails = () => {
       queryClient.invalidateQueries({ queryKey: ["userData"] });
     },
     onError: (error: any) => {
-      toast.error(error?.response?.data?.message || "Failed to save personal details");
+      toast.error(
+        error?.response?.data?.message || "Failed to save personal details",
+      );
     },
   });
 };

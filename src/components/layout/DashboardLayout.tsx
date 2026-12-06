@@ -49,7 +49,6 @@ const useCurrentSectionLabel = (role?: string) => {
 
 const DashboardLayout = ({ allowedRoles }: DashboardLayoutProps) => {
   const { data: userData, isLoading, error } = useGetUserData();
-  console.log("userData in DashboardLayout:", userData);
   const sectionLabel = useCurrentSectionLabel(userData?.role);
 
   if (isLoading) {

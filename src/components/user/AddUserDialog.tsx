@@ -19,6 +19,8 @@ import { useGetDepartments, useGetDepartmentById } from "@/services/api/departme
 import { useGetContractTemplates } from "@/services/api/contract.api";
 import { useGetPhaseTemplates } from "@/services/api/milestone.api";
 import { useGetLeavePolicies } from "@/services/api/leavePolicy.api";
+import { useGetColleges } from "@/services/api/college.api";
+import { useGetBatches } from "@/services/api/batch.api";
 import SelectWithCreate, { NONE_SENTINEL as NONE } from "@/components/common/SelectWithCreate";
 
 const idOf = (value: any): string => {
@@ -36,6 +38,8 @@ const AddUserDialog = () => {
     role: "INTERN",
   });
   const [departmentId, setDepartmentId] = useState<string>(NONE);
+  const [collegeId, setCollegeId] = useState<string>(NONE);
+  const [batchId, setBatchId] = useState<string>(NONE);
   const [contractTemplate, setContractTemplate] = useState(NONE);
   const [phaseTemplate, setPhaseTemplate] = useState(NONE);
   const [leavePolicy, setLeavePolicy] = useState(NONE);
@@ -46,6 +50,8 @@ const AddUserDialog = () => {
   const { data: contractTemplates } = useGetContractTemplates();
   const { data: phaseTemplates } = useGetPhaseTemplates();
   const { data: leavePolicies } = useGetLeavePolicies();
+  const { data: colleges } = useGetColleges();
+  const { data: batches } = useGetBatches();
 
   // Preload the department + role's configured defaults whenever either
   // changes, so the admin sees exactly what will be auto-assigned - and can
@@ -76,6 +82,8 @@ const AddUserDialog = () => {
       await createUserMutation.mutateAsync({
         ...formData,
         department: departmentId !== NONE ? departmentId : undefined,
+        college: collegeId !== NONE ? collegeId : undefined,
+        batch: batchId !== NONE ? batchId : undefined,
         contractTemplate: contractTemplate !== NONE ? contractTemplate : null,
         phaseTemplate: phaseTemplate !== NONE ? phaseTemplate : null,
         leavePolicy: leavePolicy !== NONE ? leavePolicy : null,
@@ -87,6 +95,8 @@ const AddUserDialog = () => {
         role: "INTERN",
       });
       setDepartmentId(NONE);
+      setCollegeId(NONE);
+      setBatchId(NONE);
     } catch (error: any) {
       setError(error.response?.data?.message || "Failed to create user");
     }
@@ -173,6 +183,40 @@ const AddUserDialog = () => {
                 {departments?.map((d) => (
                   <SelectItem key={d._id} value={d._id}>
                     {d.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label>College (MOU)</Label>
+            <Select value={collegeId} onValueChange={setCollegeId}>
+              <SelectTrigger>
+                <SelectValue placeholder="None" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NONE}>None</SelectItem>
+                {colleges?.filter((c) => c.status === "active").map((c) => (
+                  <SelectItem key={c._id} value={c._id}>
+                    {c.name}{c.shortName ? ` (${c.shortName})` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Batch</Label>
+            <Select value={batchId} onValueChange={setBatchId}>
+              <SelectTrigger>
+                <SelectValue placeholder="None" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NONE}>None</SelectItem>
+                {batches?.map((b) => (
+                  <SelectItem key={b._id} value={b._id}>
+                    {b.name}
                   </SelectItem>
                 ))}
               </SelectContent>

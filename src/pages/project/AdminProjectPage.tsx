@@ -214,10 +214,12 @@ const AdminProjectPage = () => {
                   ? "No projects match your current filters. Try adjusting your search criteria."
                   : "Get started by creating your first project."}
               </p>
-              <Button className="mt-4">
-                <Plus className="h-4 w-4 mr-2" />
-                Add New Project
-              </Button>
+              <Link to="create">
+                <Button className="mt-4">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add New Project
+                </Button>
+              </Link>
             </div>
           </Card>
         )}

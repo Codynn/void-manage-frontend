@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Mail, Settings, Clock } from "lucide-react";
+import { ArrowLeft, Mail, Settings, Clock, BarChart3 } from "lucide-react";
 import type { IUserData } from "@/types/user.type";
 import UserEditSheet from "./UserEditSheet";
 
@@ -55,6 +55,14 @@ const UserViewHeader = ({
         </div>
         {currentUserRole === "ADMIN" && (
           <div className="flex items-center gap-2">
+            {userData.role === "INTERN" && (
+              <Link to={`/admin/analytics/intern/${userData._id}`}>
+                <Button variant="outline" size="sm" className="gap-2">
+                  <BarChart3 className="w-4 h-4" />
+                  Performance
+                </Button>
+              </Link>
+            )}
             <Link to={`/admin/time-history/${userData._id}`}>
               <Button variant="outline" size="sm" className="gap-2">
                 <Clock className="w-4 h-4" />

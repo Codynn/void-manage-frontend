@@ -12,7 +12,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Eye, Clock, Trophy, Calendar, Mail, Star, LoaderCircle, Archive } from "lucide-react";
+import {
+  Eye,
+  Clock,
+  Trophy,
+  Calendar,
+  Mail,
+  Star,
+  LoaderCircle,
+  Archive,
+} from "lucide-react";
 import { useDeleteUser, useGetUserData } from "@/services/api/user.api";
 import type { IUserData } from "@/types/user.type";
 
@@ -63,7 +72,11 @@ const UserCard = ({ user, showDeleteOption = false }: UserCardProps) => {
   };
 
   return (
-    <Link to={userData?.role === "ADMIN" ? `${user._id}` : `/mentor/user/${user._id}`}>
+    <Link
+      to={
+        userData?.role === "ADMIN" ? `${user._id}` : `/mentor/user/${user._id}`
+      }
+    >
       <Card
         className={`relative cursor-pointer overflow-hidden bg-gradient-to-br from-card to-muted/20 shadow-md transition-all duration-300 hover:shadow-lg`}
       >
@@ -97,16 +110,22 @@ const UserCard = ({ user, showDeleteOption = false }: UserCardProps) => {
               />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="truncate font-semibold text-foreground">{user.username}</h3>
+              <h3 className="truncate font-semibold text-foreground">
+                {user.username}
+              </h3>
               <p className="flex items-center gap-1 truncate text-sm text-muted-foreground">
                 <Mail className="h-3 w-3" />
                 {user.email}
               </p>
               <div className="mt-1 flex items-center gap-2">
-                <Badge className={`px-2 py-0 text-xs ${getRoleColor(user.role)}`}>
+                <Badge
+                  className={`px-2 py-0 text-xs ${getRoleColor(user.role)}`}
+                >
                   {user.role}
                 </Badge>
-                <Badge className={`px-2 py-0 text-xs ${getProgressColor(user.overallProgress)}`}>
+                <Badge
+                  className={`px-2 py-0 text-xs ${getProgressColor(user.overallProgress)}`}
+                >
                   {user.overallProgress}%
                 </Badge>
               </div>
@@ -118,8 +137,12 @@ const UserCard = ({ user, showDeleteOption = false }: UserCardProps) => {
           {/* Progress Section */}
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
-              <span className="font-medium text-foreground">Overall Progress</span>
-              <span className="text-muted-foreground">{user.overallProgress}%</span>
+              <span className="font-medium text-foreground">
+                Overall Progress
+              </span>
+              <span className="text-muted-foreground">
+                {user.overallProgress}%
+              </span>
             </div>
             <div className="h-2 w-full rounded-full bg-gray-200 dark:bg-gray-700">
               <div
@@ -157,7 +180,9 @@ const UserCard = ({ user, showDeleteOption = false }: UserCardProps) => {
             <div className="space-y-1">
               <div className="flex items-center gap-1">
                 <Star className="text-(--icon-star) h-3 w-3" />
-                <span className="text-xs font-medium text-foreground">Current Phase</span>
+                <span className="text-xs font-medium text-foreground">
+                  Current Phase
+                </span>
               </div>
               <div className="flex flex-wrap gap-1">
                 {user.currentPhase.map((phase: any, index: number) => (
@@ -208,13 +233,19 @@ const UserCard = ({ user, showDeleteOption = false }: UserCardProps) => {
               <Calendar className="h-3 w-3" />
               Joined:
             </span>
-            <span className="font-medium text-foreground">{formatDate(user.startDate)}</span>
+            <span className="font-medium text-foreground">
+              {formatDate(user.startDate)}
+            </span>
           </div>
 
           {/* Action Buttons */}
           <div className=" flex items-center gap-x-2">
             <Link
-              to={userData?.role === "ADMIN" ? `${user._id}` : `/mentor/user/${user._id}`}
+              to={
+                userData?.role === "ADMIN"
+                  ? `${user._id}`
+                  : `/mentor/user/${user._id}`
+              }
               className="flex-1"
             >
               <Button
@@ -226,60 +257,56 @@ const UserCard = ({ user, showDeleteOption = false }: UserCardProps) => {
                 View Details
               </Button>
             </Link>
-
-            {showDeleteOption && (
-              <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                    }}
-                    className="hover:bg-(--destructive-hover) w-full flex-1 border-destructive bg-transparent text-destructive"
-                  >
-                    <Archive className="mr-1 h-3 w-3" />
-                    Archive User
-                  </Button>
-                </DialogTrigger>
-                <DialogContent onClick={(e) => e.stopPropagation()}>
-                  <DialogHeader>
-                    <DialogTitle>Archive User</DialogTitle>
-                    <DialogDescription>
-                      Are you sure you want to archive {user.username}? This action cannot be
-                      undone.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <DialogFooter>
-                    <Button
-                      variant="outline"
-                      onClick={() => setDeleteDialogOpen(false)}
-                      disabled={deleteUserMutation.isPending}
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      onClick={handleDelete}
-                      disabled={deleteUserMutation.isPending}
-                    >
-                      {deleteUserMutation.isPending ? (
-                        <>
-                          <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-                          Archiving...
-                        </>
-                      ) : (
-                        "Archive User"
-                      )}
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            )}
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setDeleteDialogOpen(true);
+              }}
+              className="hover:bg-(--destructive-hover) w-full flex-1 border-destructive bg-transparent text-destructive"
+            >
+              <Archive className="mr-1 h-3 w-3" />
+              Archive User
+            </Button>
           </div>
         </CardContent>
       </Card>
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent onClick={(e) => e.stopPropagation()}>
+          <DialogHeader>
+            <DialogTitle>Archive User</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to archive {user.username}? This action
+              cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteDialogOpen(false)}
+              disabled={deleteUserMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDelete}
+              disabled={deleteUserMutation.isPending}
+            >
+              {deleteUserMutation.isPending ? (
+                <>
+                  <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
+                  Archiving...
+                </>
+              ) : (
+                "Archive User"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Link>
   );
 };

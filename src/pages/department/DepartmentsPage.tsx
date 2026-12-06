@@ -13,14 +13,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Plus, Building2, ChevronRight, Trash2, Pencil } from "lucide-react";
+import { Plus, Building2, ChevronRight, Pencil } from "lucide-react";
 import {
   useGetDepartments,
   useCreateDepartment,
   useUpdateDepartment,
   useDeleteDepartment,
 } from "@/services/api/department.api";
+import ConfirmDeleteDialog from "@/components/common/ConfirmDeleteDialog";
 import type { IDepartment } from "@/types/department.type";
+import toast from "react-hot-toast";
 
 const DepartmentsPage = () => {
   const navigate = useNavigate();
@@ -54,12 +56,12 @@ const DepartmentsPage = () => {
     if (editing) {
       updateDepartment(
         { id: editing._id, name, description },
-        { onSuccess: () => setDialogOpen(false) }
+        { onSuccess: () => { setDialogOpen(false); toast.success("Department updated"); } }
       );
     } else {
       createDepartment(
         { name, description },
-        { onSuccess: () => setDialogOpen(false) }
+        { onSuccess: () => { setDialogOpen(false); toast.success("Department created"); } }
       );
     }
   };
@@ -111,17 +113,13 @@ const DepartmentsPage = () => {
                   <Button variant="ghost" size="icon" onClick={(e) => openEdit(dept, e)}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-destructive"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      deleteDepartment(dept._id);
-                    }}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <ConfirmDeleteDialog
+                      title={`Delete "${dept.name}"?`}
+                      description="This department and its configuration will be permanently removed. This action cannot be undone."
+                      onConfirm={() => deleteDepartment(dept._id)}
+                    />
+                  </div>
                 </div>
                 <ChevronRight className="h-4 w-4 text-muted-foreground" />
               </div>

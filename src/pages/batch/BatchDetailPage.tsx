@@ -1,8 +1,9 @@
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import TitleHeader from "@/components/layout/TitleHeader";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useGetBatchById } from "@/services/api/batch.api";
+import { Button } from "@/components/ui/button";
 import { Calendar, Users } from "lucide-react";
 
 const BatchDetailPage = () => {
@@ -44,7 +45,12 @@ const BatchDetailPage = () => {
         </CardHeader>
         <CardContent>
           {(!data.interns || data.interns.length === 0) ? (
-            <p className="text-muted-foreground text-sm">No interns in this batch yet.</p>
+            <div className="text-center py-4">
+              <p className="text-muted-foreground text-sm mb-2">No interns in this batch yet.</p>
+              <Link to="/admin/users">
+                <Button variant="outline" size="sm">Go to Users</Button>
+              </Link>
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">

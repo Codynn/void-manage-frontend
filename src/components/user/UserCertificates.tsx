@@ -1,5 +1,6 @@
 import { personalPlaceholderValues } from "@/lib/contractPlaceholders";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Card,
   CardContent,
@@ -114,11 +115,13 @@ export const UserCertificates = ({ userData, currentUserRole }: UserCertificates
                 <Award className="w-6 h-6 text-gray-400" />
               </div>
               <p className="text-sm text-gray-600 mb-1">No certificates issued yet</p>
-              <p className="text-xs text-gray-500">
-                {canIssue
-                  ? "Click issue to add a certificate"
-                  : "Certificates will be issued by admin"}
-              </p>
+              {canIssue ? (
+                <Link to="/admin/certificates/create">
+                  <Button variant="outline" size="sm">Create Certificate</Button>
+                </Link>
+              ) : (
+                <p className="text-xs text-gray-500">Certificates will be issued by admin</p>
+              )}
             </div>
           )}
         </CardContent>

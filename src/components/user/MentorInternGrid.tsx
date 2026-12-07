@@ -5,8 +5,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { UserCheck, Users, Mail, ChevronDown } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { UserCheck, UserPlus, Users, Mail, ChevronDown, LoaderCircle } from "lucide-react";
 import type { IUserData } from "@/types/user.type";
+import { useGetUsers, useAssignMentor } from "@/services/api/user.api";
+import { useQueryClient } from "@tanstack/react-query";
+import AddUserDialog from "./AddUserDialog";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface MentorInternGridProps {
@@ -25,6 +31,65 @@ const getUserInitials = (username: string) => {
     .join("")
     .toUpperCase()
     .slice(0, 2);
+};
+
+const AssignInternButton = ({ mentorUsername }: { mentorUsername: string }) => {
+  const [open, setOpen] = useState(false);
+  const [selectedIntern, setSelectedIntern] = useState("");
+  const { data: usersResponse } = useGetUsers();
+  const assignMentor = useAssignMentor();
+  const queryClient = useQueryClient();
+
+  const interns = (usersResponse?.items || []).filter((u: IUserData) => u.role === "INTERN");
+
+  const handleAssign = async () => {
+    if (!selectedIntern) return;
+    try {
+      await assignMentor.mutateAsync({ internUsername: selectedIntern, mentorUsername });
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+      setOpen(false);
+      setSelectedIntern("");
+    } catch {}
+  };
+
+  return (
+    <div className="py-6 text-center text-muted-foreground">
+      <Users className="mx-auto mb-2 h-8 w-8 opacity-50" />
+      <p className="text-xs mb-2">No interns assigned yet</p>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="outline" size="sm"><UserPlus className="h-3.5 w-3.5 mr-1.5" />Assign Intern</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Assign Intern</DialogTitle>
+            <DialogDescription>Select an intern to assign to {mentorUsername}.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label>Select Intern</Label>
+            <Select value={selectedIntern} onValueChange={setSelectedIntern}>
+              <SelectTrigger className="w-full cursor-pointer">
+                <SelectValue placeholder="Choose an intern" />
+              </SelectTrigger>
+              <SelectContent>
+                {interns.map((intern: IUserData) => (
+                  <SelectItem key={intern._id} value={intern.username}>
+                    {intern.username} ({intern.email})
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)} disabled={assignMentor.isPending}>Cancel</Button>
+            <Button onClick={handleAssign} disabled={assignMentor.isPending || !selectedIntern}>
+              {assignMentor.isPending ? <><LoaderCircle className="h-4 w-4 mr-2 animate-spin" />Assigning...</> : "Assign"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
 };
 
 const MentorCard = ({
@@ -212,10 +277,7 @@ const MentorCard = ({
                   })}
                 </div>
               ) : (
-                <div className="py-6 text-center text-muted-foreground">
-                  <Users className="mx-auto mb-2 h-8 w-8 opacity-50" />
-                  <p className="text-xs">No interns assigned yet</p>
-                </div>
+                <AssignInternButton mentorUsername={mentor.username} />
               )}
             </div>
           )}
@@ -246,7 +308,8 @@ const MentorInternGrid = ({
     return (
       <Card className="p-8 text-center">
         <Users className="mx-auto mb-4 h-12 w-12 text-muted-foreground opacity-50" />
-        <p className="text-muted-foreground">No mentors found</p>
+        <p className="text-muted-foreground mb-3">No mentors found</p>
+        <AddUserDialog />
       </Card>
     );
   }

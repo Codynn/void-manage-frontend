@@ -118,6 +118,11 @@ const CollegesPage = () => {
         <Card className="p-12 text-center text-muted-foreground">
           <GraduationCap className="h-10 w-10 mx-auto mb-3" />
           No colleges yet. Add a partner college to start tracking MOUs and interns.
+          <div className="mt-3">
+            <Button variant="outline" size="sm" onClick={openCreate}>
+              <Plus className="h-4 w-4 mr-1" />Add College
+            </Button>
+          </div>
         </Card>
       )}
 

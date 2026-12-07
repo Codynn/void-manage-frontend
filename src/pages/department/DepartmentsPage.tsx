@@ -87,6 +87,11 @@ const DepartmentsPage = () => {
           <Building2 className="h-10 w-10 mx-auto mb-3" />
           No departments yet. Create one to start organizing roles, contracts, and phase
           templates.
+          <div className="mt-3">
+            <Button variant="outline" size="sm" onClick={openCreate}>
+              <Plus className="h-4 w-4 mr-1" />Create Department
+            </Button>
+          </div>
         </Card>
       )}
 

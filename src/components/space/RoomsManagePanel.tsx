@@ -63,7 +63,7 @@ const RoomsManagePanel = () => {
         <Card>
           <CardContent className="p-10 text-center text-muted-foreground">
             <Building2 className="mx-auto mb-3 h-10 w-10" />
-            No rooms yet.
+            No rooms yet. Create one to get started.
           </CardContent>
         </Card>
       ) : (

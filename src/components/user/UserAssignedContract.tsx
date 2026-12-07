@@ -1,5 +1,6 @@
 import { personalPlaceholderValues } from "@/lib/contractPlaceholders";
 import { useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Card,
   CardContent,
@@ -372,11 +373,13 @@ export const UserAssignedContract = ({
                 <FileText className="w-6 h-6 text-gray-400" />
               </div>
               <p className="text-sm text-gray-600 mb-1">No contract assigned</p>
-              <p className="text-xs text-gray-500">
-                {canAssign
-                  ? "Click assign to add a contract"
-                  : "Contract will be assigned by admin"}
-              </p>
+              {canAssign ? (
+                <Link to="/admin/departments">
+                  <Button variant="outline" size="sm">Manage Contracts</Button>
+                </Link>
+              ) : (
+                <p className="text-xs text-gray-500">Contract will be assigned by admin</p>
+              )}
             </div>
           )}
         </CardContent>

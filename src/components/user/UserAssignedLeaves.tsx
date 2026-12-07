@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, Clock } from "lucide-react";
 import type { IUserData } from "@/types/user.type";
@@ -27,7 +28,10 @@ const UserAssignedLeaves = ({ userData }: UserAssignedLeavesProps) => {
             <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-2">
               <Calendar className="h-6 w-6 text-gray-400" />
             </div>
-            <p className="text-xs text-gray-500">No leave types assigned</p>
+            <p className="text-xs text-gray-500 mb-2">No leave types assigned</p>
+            <Link to="/admin/leave-policies">
+              <Button variant="outline" size="sm">Manage Leave Policies</Button>
+            </Link>
           </div>
         </CardContent>
       </Card>

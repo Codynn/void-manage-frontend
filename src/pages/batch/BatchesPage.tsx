@@ -81,6 +81,11 @@ const BatchesPage = () => {
         <Card className="p-12 text-center text-muted-foreground">
           <Layers className="h-10 w-10 mx-auto mb-3" />
           No batches yet. Create a batch to group interns by intake.
+          <div className="mt-3">
+            <Button variant="outline" size="sm" onClick={openCreate}>
+              <Plus className="h-4 w-4 mr-1" />Create Batch
+            </Button>
+          </div>
         </Card>
       )}
 

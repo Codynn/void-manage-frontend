@@ -37,7 +37,10 @@ const FilesTable = ({
 }) => {
   if (files.length === 0) {
     return (
-      <p className="py-10 text-center text-muted-foreground">No files found.</p>
+      <div className="py-10 text-center text-muted-foreground">
+        <p className="mb-3">No files found.</p>
+        <p className="text-sm mb-3">Upload a document to get started.</p>
+      </div>
     );
   }
 

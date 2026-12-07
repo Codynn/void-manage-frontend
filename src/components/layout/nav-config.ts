@@ -52,6 +52,7 @@ export const ADMIN_NAV: NavGroup[] = [
     label: "People",
     items: [
       { label: "Users", href: "/admin/users", icon: Users },
+      { label: "Admins", href: "/admin/admins", icon: UserCog },
       { label: "Departments", href: "/admin/departments", icon: Building2 },
       { label: "Colleges", href: "/admin/colleges", icon: School },
       { label: "Batches", href: "/admin/batches", icon: Layers },

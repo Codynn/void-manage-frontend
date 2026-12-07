@@ -57,6 +57,7 @@ import MilestoneAnalyticsPage from "./pages/analytics/MilestoneAnalyticsPage.tsx
 import SpaceAnalyticsPage from "./pages/analytics/SpaceAnalyticsPage.tsx";
 import MarksAnalyticsPage from "./pages/analytics/MarksAnalyticsPage.tsx";
 import InternAnalyticsPage from "./pages/analytics/InternAnalyticsPage.tsx";
+import AdminsPage from "./pages/admin/AdminsPage.tsx";
 
 const router = createBrowserRouter([
   {
@@ -143,6 +144,10 @@ const router = createBrowserRouter([
                 element: <CreateTemplate />,
               },
             ],
+          },
+          {
+            path: "admins",
+            element: <AdminsPage />,
           },
           {
             path: "users",

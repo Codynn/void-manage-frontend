@@ -67,10 +67,9 @@ const UsersPage = () => {
 
   const filteredUsers = useMemo(
     () => ({
-      all: searchFiltered,
+      all: searchFiltered.filter((user: IUserData) => user.role !== "ADMIN"),
       mentors: searchFiltered.filter((user: IUserData) => user.role === "MENTOR"),
       interns: searchFiltered.filter((user: IUserData) => user.role === "INTERN"),
-      admins: searchFiltered.filter((user: IUserData) => user.role === "ADMIN"),
     }),
     [searchFiltered]
   );
@@ -121,8 +120,6 @@ const UsersPage = () => {
         return filteredUsers.interns;
       case "mentors":
         return filteredUsers.mentors;
-      case "admins":
-        return filteredUsers.admins;
       default:
         return filteredUsers.all;
     }
@@ -237,12 +234,11 @@ const UsersPage = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="all">All Users ({filteredUsers.all.length})</TabsTrigger>
           <TabsTrigger value="mentor-intern">Mentor-Intern Pairs</TabsTrigger>
           <TabsTrigger value="interns">Interns ({filteredUsers.interns.length})</TabsTrigger>
           <TabsTrigger value="mentors">Mentors ({filteredUsers.mentors.length})</TabsTrigger>
-          <TabsTrigger value="admins">Admins ({filteredUsers.admins.length})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="all" className="mt-6">
@@ -280,14 +276,6 @@ const UsersPage = () => {
           <PaginationControls />
         </TabsContent>
 
-        <TabsContent value="admins" className="mt-6">
-          <UserGrid
-            usersList={paginatedUsers}
-            isLoading={usersLoading}
-            showDeleteOption={currentUserRole === "ADMIN"}
-          />
-          <PaginationControls />
-        </TabsContent>
       </Tabs>
     </main>
   );

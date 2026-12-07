@@ -72,7 +72,8 @@ const MarksPage = () => {
         <Card>
           <CardContent className="p-12 text-center text-muted-foreground">
             <GraduationCap className="h-10 w-10 mx-auto mb-3" />
-            No interns assigned to you yet.
+            <p className="mb-3">No interns assigned to you yet.</p>
+            <p className="text-sm">Ask an admin to assign interns to your account.</p>
           </CardContent>
         </Card>
       ) : (

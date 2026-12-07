@@ -108,7 +108,10 @@ const DailyChecklistPage = () => {
 
         {filteredRoleTasks.length === 0 ? (
           <Card className="p-6">
-            <p className="text-center text-gray-600">No daily tasks found</p>
+            <div className="text-center text-gray-600">
+              <p className="mb-3">No daily tasks found</p>
+              <Button size="sm" variant="outline" onClick={() => navigate("/admin/milestones/create-task")}>Create Task</Button>
+            </div>
           </Card>
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -171,7 +174,10 @@ const DailyChecklistPage = () => {
 
         {filteredAssignedTasks.length === 0 ? (
           <Card className="p-6">
-            <p className="text-center text-gray-600">No individually assigned tasks found</p>
+            <div className="text-center text-gray-600">
+              <p className="mb-3">No individually assigned tasks found</p>
+              <Button size="sm" variant="outline" onClick={() => navigate("/admin/milestones/assign-task")}>Assign Task</Button>
+            </div>
           </Card>
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

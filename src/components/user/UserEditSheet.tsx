@@ -14,6 +14,8 @@ import {
 } from "../ui/sheet";
 import { useUpdateUser } from "@/services/api/user.api";
 import { useGetSpaces } from "@/services/api/space.api";
+import { useGetColleges } from "@/services/api/college.api";
+import { useGetBatches } from "@/services/api/batch.api";
 import { useForm, useFieldArray } from "react-hook-form";
 import { Input } from "../ui/input";
 import {
@@ -25,7 +27,7 @@ import {
 } from "../ui/select";
 import { Label } from "../ui/label";
 import { Button } from "../ui/button";
-import { Trash2, Plus, Calendar, User, Mail, Shield, DoorOpen } from "lucide-react";
+import { Trash2, Plus, Calendar, User, Mail, Shield, DoorOpen, School, Layers } from "lucide-react";
 
 const NONE_SPACE = "__none__";
 
@@ -38,6 +40,8 @@ const UserEditSheet = ({ children, user }: UserEditSheetProps) => {
   const [open, setOpen] = useState(false);
   const { mutate: updateUser, isPending } = useUpdateUser();
   const { data: spaces } = useGetSpaces("active");
+  const { data: colleges } = useGetColleges();
+  const { data: batches } = useGetBatches();
 
   //   Only partial IUserData is needed for updates
   const {
@@ -52,6 +56,8 @@ const UserEditSheet = ({ children, user }: UserEditSheetProps) => {
       username: user.username,
       email: user.email,
       role: user.role,
+      college: (typeof user.college === "object" ? (user.college as any)?._id : user.college) || NONE_SPACE,
+      batch: (typeof user.batch === "object" ? (user.batch as any)?._id : user.batch) || NONE_SPACE,
       assignedLeaves: user.assignedLeaves || [],
     },
   });
@@ -65,11 +71,15 @@ const UserEditSheet = ({ children, user }: UserEditSheetProps) => {
     if (isPending) return;
 
     const defaultSpaceValue = watch("defaultSpace") as unknown as string | undefined;
+    const collegeValue = watch("college") as unknown as string | undefined;
+    const batchValue = watch("batch") as unknown as string | undefined;
 
     updateUser(
       {
         ...user,
         ...data,
+        college: collegeValue === NONE_SPACE ? null : collegeValue,
+        batch: batchValue === NONE_SPACE ? null : batchValue,
         defaultSpace: defaultSpaceValue === NONE_SPACE ? null : defaultSpaceValue,
       } as Partial<IUserData>,
       {
@@ -201,6 +211,58 @@ const UserEditSheet = ({ children, user }: UserEditSheetProps) => {
                     <SelectItem value="INTERN">Intern</SelectItem>
                     <SelectItem value="MENTOR">Mentor</SelectItem>
                     <SelectItem value="ADMIN">Admin</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium text-gray-700 flex items-center gap-1">
+                  <School className="h-3 w-3 text-black" />
+                  College
+                </Label>
+                <Select
+                  value={watch("college") as unknown as string}
+                  defaultValue={
+                    (typeof user.college === "object" ? (user.college as any)?._id : user.college) || NONE_SPACE
+                  }
+                  onValueChange={(value) => setValue("college" as any, value as any)}
+                >
+                  <SelectTrigger className="mt-1 border-gray-300 focus:border-black focus:ring-black">
+                    <SelectValue placeholder="None" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE_SPACE}>None</SelectItem>
+                    {colleges?.map((c: any) => (
+                      <SelectItem key={c._id} value={c._id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label className="text-sm font-medium text-gray-700 flex items-center gap-1">
+                  <Layers className="h-3 w-3 text-black" />
+                  Batch
+                </Label>
+                <Select
+                  value={watch("batch") as unknown as string}
+                  defaultValue={
+                    (typeof user.batch === "object" ? (user.batch as any)?._id : user.batch) || NONE_SPACE
+                  }
+                  onValueChange={(value) => setValue("batch" as any, value as any)}
+                >
+                  <SelectTrigger className="mt-1 border-gray-300 focus:border-black focus:ring-black">
+                    <SelectValue placeholder="None" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE_SPACE}>None</SelectItem>
+                    {batches?.map((b: any) => (
+                      <SelectItem key={b._id} value={b._id}>
+                        {b.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

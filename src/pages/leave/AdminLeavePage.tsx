@@ -198,7 +198,7 @@ const AdminLeavePage = () => {
   // Unique interns for filter
   const uniqueInterns = useMemo(() => {
     const interns =
-      leaveRequests?.items?.map((leave: ILeaveRequest) => leave.intern) || [];
+      leaveRequests?.items?.map((leave: ILeaveRequest) => leave.intern).filter(Boolean) || [];
     return interns.filter(
       (intern: any, index: number, self: any[]) =>
         index === self.findIndex((i: any) => i._id === intern._id),
@@ -699,7 +699,7 @@ const AdminLeavePage = () => {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <h3 className="font-medium text-gray-900 text-sm truncate">
-                            {leave.intern.username}
+                            {leave.intern?.username ?? "Deleted User"}
                           </h3>
                           <Badge
                             variant="outline"
@@ -823,7 +823,7 @@ const AdminLeavePage = () => {
                                         Name
                                       </p>
                                       <p className="font-medium">
-                                        {selectedLeave.intern.username}
+                                        {selectedLeave.intern?.username ?? "Deleted User"}
                                       </p>
                                     </div>
                                     <div>
@@ -831,7 +831,7 @@ const AdminLeavePage = () => {
                                         Email
                                       </p>
                                       <p className="text-sm">
-                                        {selectedLeave.intern.email}
+                                        {selectedLeave.intern?.email ?? "—"}
                                       </p>
                                     </div>
                                   </CardContent>

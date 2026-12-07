@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useGetCollegeById } from "@/services/api/college.api";
 import { Button } from "@/components/ui/button";
+import AssignInternDialog from "@/components/common/AssignInternDialog";
 import { GraduationCap, Mail, Phone, MapPin, Calendar, User } from "lucide-react";
 
 const CollegeDetailPage = () => {
@@ -77,10 +78,13 @@ const CollegeDetailPage = () => {
         <CardContent>
           {(!data.interns || data.interns.length === 0) ? (
             <div className="text-center py-4">
-              <p className="text-muted-foreground text-sm mb-2">No interns linked to this college yet.</p>
-              <Link to="/admin/users">
-                <Button variant="outline" size="sm">Go to Users</Button>
-              </Link>
+              <p className="text-muted-foreground text-sm mb-3">No interns linked to this college yet.</p>
+              <div className="flex items-center justify-center gap-2">
+                <AssignInternDialog entityId={data._id} entityName={data.name} field="college" invalidateKey="college" />
+                <Link to="/admin/users">
+                  <Button variant="ghost" size="sm">Go to Users</Button>
+                </Link>
+              </div>
             </div>
           ) : (
             <div className="overflow-x-auto">

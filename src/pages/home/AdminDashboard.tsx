@@ -16,22 +16,15 @@ import {
   ClipboardList,
   Folder,
   FileSignature,
-  AlertTriangle,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import CreateLinkDialog from "@/components/home/CreateLinkDialog";
 import LinkSection from "@/components/home/LinkSection";
 import { Badge } from "@/components/ui/badge";
 import { useGetLeaveRequests } from "@/services/api/leave.api";
-import { useGetPhaseTemplates } from "@/services/api/milestone.api";
 
 const AdminDashboard = () => {
   const { data: leaveData } = useGetLeaveRequests({ status: "PENDING" });
-  const { data: phaseTemplates, isLoading: isLoadingTemplates } =
-    useGetPhaseTemplates();
-
-  const templates = phaseTemplates || [];
-  const hasOnboardingTemplate = templates.some((t: any) => t.isOnboarding);
 
   return (
     <div className="space-y-6 p-6">

@@ -6,11 +6,25 @@ const captureCanvas = async (node: HTMLElement) => {
   // displayed in (see LetterheadCanvas) - remove it while capturing so the
   // export is always full-resolution at the canvas's native design size.
   const originalTransform = node.style.transform;
+  const originalOverflow = node.style.overflow;
   node.style.transform = "none";
+  node.style.overflow = "hidden";
+
+  // Force browser to finish laying out the un-scaled content before capture.
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
   try {
-    return await html2canvas(node, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+    return await html2canvas(node, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: "#ffffff",
+      width: node.scrollWidth,
+      height: node.scrollHeight,
+    });
   } finally {
     node.style.transform = originalTransform;
+    node.style.overflow = originalOverflow;
   }
 };
 

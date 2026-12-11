@@ -131,7 +131,7 @@ const LetterheadCanvas = forwardRef<HTMLDivElement, Props>(
             </Rnd>
           ) : (
             <div
-              className="absolute overflow-visible"
+              className="absolute overflow-visible z-10"
               style={{
                 left: `${layout.x}%`,
                 top: `${layout.y}%`,

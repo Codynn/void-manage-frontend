@@ -117,7 +117,7 @@ const AddUserDialog = () => {
           Add New User
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[480px] max-h-[85vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[640px] max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add New User</DialogTitle>
           <DialogDescription>
@@ -131,145 +131,153 @@ const AddUserDialog = () => {
             </div>
           )}
 
-          <div className="space-y-2">
-            <Label htmlFor="username">Username *</Label>
-            <Input
-              id="username"
-              type="text"
-              placeholder="Enter username"
-              value={formData.username}
-              onChange={(e) => handleInputChange("username", e.target.value)}
-              required
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="username">Username *</Label>
+              <Input
+                id="username"
+                type="text"
+                placeholder="Enter username"
+                value={formData.username}
+                onChange={(e) => handleInputChange("username", e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="email">Email *</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="Enter email address"
+                value={formData.email}
+                onChange={(e) => handleInputChange("email", e.target.value)}
+                required
+              />
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="email">Email *</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="Enter email address"
-              value={formData.email}
-              onChange={(e) => handleInputChange("email", e.target.value)}
-              required
-            />
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="role">Role *</Label>
+              <Select
+                value={formData.role}
+                onValueChange={(value) => handleInputChange("role", value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select a role" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="INTERN">Intern</SelectItem>
+                  <SelectItem value="MENTOR">Mentor</SelectItem>
+                  <SelectItem value="ADMIN">Admin</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Department</Label>
+              <Select value={departmentId} onValueChange={setDepartmentId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="None" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NONE}>None</SelectItem>
+                  {departments?.map((d) => (
+                    <SelectItem key={d._id} value={d._id}>
+                      {d.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="role">Role *</Label>
-            <Select
-              value={formData.role}
-              onValueChange={(value) => handleInputChange("role", value)}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select a role" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="INTERN">Intern</SelectItem>
-                <SelectItem value="MENTOR">Mentor</SelectItem>
-                <SelectItem value="ADMIN">Admin</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>College (MOU)</Label>
+              <Select value={collegeId} onValueChange={setCollegeId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="None" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NONE}>None</SelectItem>
+                  {colleges?.filter((c) => c.status === "active").map((c) => (
+                    <SelectItem key={c._id} value={c._id}>
+                      {c.name}{c.shortName ? ` (${c.shortName})` : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Batch</Label>
+              <Select value={batchId} onValueChange={setBatchId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="None" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NONE}>None</SelectItem>
+                  {batches?.map((b) => (
+                    <SelectItem key={b._id} value={b._id}>
+                      {b.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
-          <div className="space-y-2">
-            <Label>Department</Label>
-            <Select value={departmentId} onValueChange={setDepartmentId}>
-              <SelectTrigger>
-                <SelectValue placeholder="None" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NONE}>None</SelectItem>
-                {departments?.map((d) => (
-                  <SelectItem key={d._id} value={d._id}>
-                    {d.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label>College (MOU)</Label>
-            <Select value={collegeId} onValueChange={setCollegeId}>
-              <SelectTrigger>
-                <SelectValue placeholder="None" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NONE}>None</SelectItem>
-                {colleges?.filter((c) => c.status === "active").map((c) => (
-                  <SelectItem key={c._id} value={c._id}>
-                    {c.name}{c.shortName ? ` (${c.shortName})` : ""}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label>Batch</Label>
-            <Select value={batchId} onValueChange={setBatchId}>
-              <SelectTrigger>
-                <SelectValue placeholder="None" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={NONE}>None</SelectItem>
-                {batches?.map((b) => (
-                  <SelectItem key={b._id} value={b._id}>
-                    {b.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-3 rounded-md border p-3">
+          <div className="rounded-md border p-3 space-y-3">
             <p className="text-xs text-muted-foreground">
               {departmentId !== NONE
                 ? "Preloaded from this department's role defaults - change any of these before creating the user."
                 : "Pick a department to preload defaults, or choose these directly."}
             </p>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-medium">
-                <FileSignature className="h-3.5 w-3.5" />
-                Contract Template
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-medium">
+                  <FileSignature className="h-3.5 w-3.5" />
+                  Contract Template
+                </div>
+                <SelectWithCreate
+                  value={contractTemplate}
+                  onChange={setContractTemplate}
+                  items={(contractTemplates?.items || []).map((c: any) => ({ _id: c._id, label: c.title }))}
+                  createLabel="Create new contract template"
+                  onCreate={() => navigate("/admin/contract/create")}
+                />
               </div>
-              <SelectWithCreate
-                value={contractTemplate}
-                onChange={setContractTemplate}
-                items={(contractTemplates?.items || []).map((c: any) => ({ _id: c._id, label: c.title }))}
-                createLabel="Create new contract template"
-                onCreate={() => navigate("/admin/contract/create")}
-              />
-            </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-medium">
-                <ListChecks className="h-3.5 w-3.5" />
-                Phase Template
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-medium">
+                  <ListChecks className="h-3.5 w-3.5" />
+                  Phase Template
+                </div>
+                <SelectWithCreate
+                  value={phaseTemplate}
+                  onChange={setPhaseTemplate}
+                  items={(phaseTemplates || []).map((p: any) => ({ _id: p._id, label: p.name }))}
+                  createLabel="Create new phase template"
+                  onCreate={() => navigate("/admin/milestones/create-template")}
+                />
               </div>
-              <SelectWithCreate
-                value={phaseTemplate}
-                onChange={setPhaseTemplate}
-                items={(phaseTemplates || []).map((p: any) => ({ _id: p._id, label: p.name }))}
-                createLabel="Create new phase template"
-                onCreate={() => navigate("/admin/milestones/create-template")}
-              />
-            </div>
 
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-medium">
-                <CalendarDays className="h-3.5 w-3.5" />
-                Leave Policy
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-medium">
+                  <CalendarDays className="h-3.5 w-3.5" />
+                  Leave Policy
+                </div>
+                <SelectWithCreate
+                  value={leavePolicy}
+                  onChange={setLeavePolicy}
+                  items={(leavePolicies || []).map((p) => ({ _id: p._id, label: p.name }))}
+                  createLabel="Create new leave policy"
+                  onCreate={() => navigate("/admin/leave-policies")}
+                />
               </div>
-              <SelectWithCreate
-                value={leavePolicy}
-                onChange={setLeavePolicy}
-                items={(leavePolicies || []).map((p) => ({ _id: p._id, label: p.name }))}
-                createLabel="Create new leave policy"
-                onCreate={() => navigate("/admin/leave-policies")}
-              />
             </div>
           </div>
 

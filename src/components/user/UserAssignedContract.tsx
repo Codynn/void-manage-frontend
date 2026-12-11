@@ -120,9 +120,19 @@ export const UserAssignedContract = ({
 
   const openDetailsDialog = () => {
     if (!assignedContract) return;
+    const mentorName = userData.mentors?.length
+      ? (typeof userData.mentors[0] === "object" ? (userData.mentors[0] as IUserData).username : "")
+      : "";
+    const startDateStr = userData.startDate
+      ? new Date(userData.startDate).toISOString().split("T")[0]
+      : "";
+    const autofill: Record<string, string> = {
+      mentorName,
+      startDate: startDateStr,
+    };
     const initial: Record<string, string> = {};
     usedManualKeys.forEach((key) => {
-      initial[key] = assignedContract.placeholderValues?.[key] || "";
+      initial[key] = assignedContract.placeholderValues?.[key] || autofill[key] || "";
     });
     setEditPlaceholders(initial);
     setShowDetailsDialog(true);

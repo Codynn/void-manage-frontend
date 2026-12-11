@@ -21,7 +21,6 @@ const InternDashboard = () => {
   const [showModal, setShowModal] = useState(false);
 
 useEffect(() => {
-  console.log("Dashboard data:", data);
   if (data?.firstLogin) {
     setShowModal(true);
   }

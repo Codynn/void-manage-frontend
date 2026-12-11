@@ -39,7 +39,6 @@ export function MilestoneTracker({ phases, isLoading, onUpdate }: MilestoneTrack
   const [individualTasks, setIndividualTasks] = useState<any[]>([]);
 
   useEffect(() => {
-    console.log(checklistData);
     if (checklistData && Array.isArray(checklistData)) {
       // Split the combined array back into role-based and individual
       const roleBased = checklistData.filter(task => task.type === 'role-based');
@@ -347,25 +346,23 @@ export function MilestoneTracker({ phases, isLoading, onUpdate }: MilestoneTrack
 
             return (
               <Card key={phase._id} className="border-border bg-card">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle className="text-foreground">{phase.name}</CardTitle>
-                      <Badge className={`${getStatusColor(phaseStatus)} text-white`}>
-                        <StatusIcon className="mr-1 h-3 w-3" />{" "}
-                        {phaseStatus.replace("-", " ").toUpperCase()}
-                      </Badge>
-                      <CardDescription className="text-muted-foreground">
-                        Phase {phase.order} • {completedCount}/{currentCheckpoints.length} completed
-                      </CardDescription>
-                    </div>
+                <CardHeader className="space-y-2">
+                  <CardTitle className="text-foreground">{phase.name}</CardTitle>
+                  <div className="flex items-center gap-3">
+                    <Badge className={`${getStatusColor(phaseStatus)} text-white`}>
+                      <StatusIcon className="mr-1 h-3 w-3" />{" "}
+                      {phaseStatus.replace("-", " ").toUpperCase()}
+                    </Badge>
+                    <CardDescription className="text-muted-foreground">
+                      Phase {phase.order} • {completedCount}/{currentCheckpoints.length} completed
+                    </CardDescription>
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="mb-2">
+                  <div className="mb-4">
                     <Progress value={phaseProgress} className="h-2" />
                   </div>
-                  <div className="grid gap-2">
+                  <div className="grid gap-2 px-1">
                     {currentCheckpoints.map((cp, index) => (
                       <div
                         key={cp._id || index}
@@ -388,11 +385,13 @@ export function MilestoneTracker({ phases, isLoading, onUpdate }: MilestoneTrack
                     ))}
                   </div>
                   <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => handleUpdatePhase(phase)}
                     disabled={updatePhaseMutation.isPending}
-                    className="mt-2 bg-primary text-primary-foreground"
+                    className="mt-4"
                   >
-                    {updatePhaseMutation.isPending ? "Updating..." : "Update Phase"}
+                    {updatePhaseMutation.isPending ? "Saving..." : "Save Changes"}
                   </Button>
                 </CardContent>
               </Card>

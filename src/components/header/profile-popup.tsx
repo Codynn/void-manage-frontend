@@ -100,14 +100,11 @@ export function ProfilePopup({ user }: ProfilePopupProps) {
                     <label className="text-foreground text-sm">
                       Current Phase
                     </label>
-                    <Badge
-                      variant="outline"
-                      className="border-border text-foreground"
-                    >
+                    <p className="text-foreground font-medium text-sm truncate">
                       {(user?.currentPhase as any[])?.find((p: any) => !p?.isCompleted)?.name ||
                         (user?.currentPhase as any[])?.[0]?.name ||
                         "Not started"}
-                    </Badge>
+                    </p>
                   </div>
                   <div>
                     <label className="text-foreground text-sm">

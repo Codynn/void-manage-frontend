@@ -38,15 +38,15 @@ useEffect(() => {
 
       <OnboardingProgressWidget />
 
-      {mentors.length > 0 && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="flex items-center gap-2 text-sm">
-              <UserCheck className="h-4 w-4" />
-              {mentors.length === 1 ? "Your Mentor" : "Your Mentors"}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="flex items-center gap-2 text-sm">
+            <UserCheck className="h-4 w-4" />
+            {mentors.length <= 1 ? "Your Mentor" : "Your Mentors"}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {mentors.length > 0 ? (
             <div className="flex flex-wrap gap-4">
               {mentors.map((mentor: any) => (
                 <div key={mentor._id} className="flex items-center gap-3 rounded-lg border p-3 min-w-[200px]">
@@ -64,9 +64,11 @@ useEffect(() => {
                 </div>
               ))}
             </div>
-          </CardContent>
-        </Card>
-      )}
+          ) : (
+            <p className="text-sm text-muted-foreground">No mentor assigned yet. Contact your admin.</p>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="bg-card border-border">

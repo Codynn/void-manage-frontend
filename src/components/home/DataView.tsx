@@ -132,7 +132,7 @@ const DataView = () => {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {totalData.totalWorkedHours || 0} / 540
+              {totalData.totalWorkedHours || 0} / 340
             </div>
             <div className="flex mb-2 items-center justify-between">
               <div className="w-full bg-[#f4f4f5] rounded-full h-4">
@@ -140,7 +140,7 @@ const DataView = () => {
                   className="bg-black h-4 rounded-full"
                   style={{
                     width: `${(
-                      (totalData.totalWorkedHours / 540) *
+                      (totalData.totalWorkedHours / 340) *
                       100
                     ).toFixed(2)}%`,
                   }}
@@ -148,7 +148,7 @@ const DataView = () => {
               </div>
             </div>
             <p className="text-xs">
-              {((totalData.totalWorkedHours / 540) * 100).toFixed(2)}% completed
+              {((totalData.totalWorkedHours / 340) * 100).toFixed(2)}% completed
             </p>
           </CardContent>
         </Card>

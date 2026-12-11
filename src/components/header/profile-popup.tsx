@@ -114,7 +114,7 @@ export function ProfilePopup({ user }: ProfilePopupProps) {
                       Hours Completed
                     </label>
                     <p className="text-foreground font-medium text-sm">
-                      {user?.totalWorkedHours}/540
+                      {user?.totalWorkedHours}/340
                     </p>
                   </div>
                 </div>

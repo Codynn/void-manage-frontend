@@ -11,10 +11,12 @@ import {
   AlignVerticalJustifyCenter,
   File,
   Github,
+  Link2,
   Linkedin,
   User,
 } from "lucide-react";
 import LinkDialog from "./LinkDialog";
+import CreateLinkDialog from "./CreateLinkDialog";
 
 const iconPack: {
   [key: string]: React.ComponentType<any>;
@@ -48,6 +50,8 @@ const LinkSection = () => {
       {}
     ) ?? {};
 
+  const hasLinks = Object.keys(quickLinksMap).length > 0;
+
   return (
     <Card className="bg-card border-border">
       <CardHeader>
@@ -57,10 +61,23 @@ const LinkSection = () => {
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="grid grid-cols-2 gap-3">
-        {Object.values(quickLinksMap || {})?.map((linkGroup: any) => (
-          <LinkDialog key={linkGroup.name} linkGroup={linkGroup} />
-        ))}
+      <CardContent>
+        {hasLinks ? (
+          <div className="grid grid-cols-2 gap-3">
+            {Object.values(quickLinksMap).map((linkGroup: any) => (
+              <LinkDialog key={linkGroup.name} linkGroup={linkGroup} />
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <Link2 className="h-10 w-10 text-muted-foreground mb-3" />
+            <p className="text-sm font-medium text-foreground mb-1">No quick links yet</p>
+            <p className="text-xs text-muted-foreground mb-4">
+              Create your first link to share resources with your team.
+            </p>
+            <CreateLinkDialog />
+          </div>
+        )}
       </CardContent>
     </Card>
   );

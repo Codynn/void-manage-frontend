@@ -11,6 +11,7 @@ import {
   AlignVerticalJustifyCenter,
   File,
   Github,
+  Link2,
   Linkedin,
   User,
 } from "lucide-react";
@@ -29,7 +30,6 @@ const iconPack: {
 const InternLinkSection = () => {
   const { data: quickLinksData } = useGetVisibleLinks();
 
-  // Transform the response data to match the LinkSection format
   const quickLinksMap = quickLinksData?.items ? Object.entries(quickLinksData.items).reduce(
     (acc: Record<string, any>, [category, links]) => {
       const Icon = iconPack[category] || AlignVerticalJustifyCenter;
@@ -45,6 +45,8 @@ const InternLinkSection = () => {
     {} as Record<string, any>
   ) : {};
 
+  const hasLinks = Object.keys(quickLinksMap).length > 0;
+
   return (
     <Card className="bg-card border-border">
       <CardHeader>
@@ -54,10 +56,22 @@ const InternLinkSection = () => {
         </CardDescription>
       </CardHeader>
 
-      <CardContent className="grid grid-cols-2 gap-3">
-        {Object.values(quickLinksMap || {})?.map((linkGroup: any) => (
-          <LinkDialog key={linkGroup.name} linkGroup={linkGroup} />
-        ))}
+      <CardContent>
+        {hasLinks ? (
+          <div className="grid grid-cols-2 gap-3">
+            {Object.values(quickLinksMap).map((linkGroup: any) => (
+              <LinkDialog key={linkGroup.name} linkGroup={linkGroup} />
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <Link2 className="h-10 w-10 text-muted-foreground mb-3" />
+            <p className="text-sm font-medium text-foreground mb-1">No quick links yet</p>
+            <p className="text-xs text-muted-foreground">
+              Your mentor or admin will share useful links here soon.
+            </p>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

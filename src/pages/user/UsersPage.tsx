@@ -9,11 +9,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import UserStats from "@/components/user/UserStats";
 import UserGrid from "@/components/user/UserGrid";
+import UserTable from "@/components/user/UserTable";
 import MentorInternGrid from "@/components/user/MentorInternGrid";
 import AddUserDialog from "@/components/user/AddUserDialog";
 import BulkUploadUsersDialog from "@/components/user/BulkUploadUsersDialog";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutGrid, List, Search, X } from "lucide-react";
 import type { IUserData } from "@/types/user.type";
 
 const USERS_PER_PAGE = 9;
@@ -26,6 +27,7 @@ const UsersPage = () => {
   const [collegeFilter, setCollegeFilter] = useState(NONE);
   const [batchFilter, setBatchFilter] = useState(NONE);
   const [departmentFilter, setDepartmentFilter] = useState(NONE);
+  const [viewMode, setViewMode] = useState<"grid" | "table">("grid");
 
   const { data: usersResponse, isLoading: usersLoading } = useGetUsers();
   const { data: colleges } = useGetColleges();
@@ -231,6 +233,24 @@ const UsersPage = () => {
             <X className="h-3.5 w-3.5" />Clear
           </Button>
         )}
+        <div className="flex items-center border rounded-md ml-auto">
+          <Button
+            variant={viewMode === "grid" ? "default" : "ghost"}
+            size="sm"
+            className="h-8 w-8 p-0 rounded-r-none"
+            onClick={() => setViewMode("grid")}
+          >
+            <LayoutGrid className="h-4 w-4" />
+          </Button>
+          <Button
+            variant={viewMode === "table" ? "default" : "ghost"}
+            size="sm"
+            className="h-8 w-8 p-0 rounded-l-none"
+            onClick={() => setViewMode("table")}
+          >
+            <List className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
@@ -242,11 +262,15 @@ const UsersPage = () => {
         </TabsList>
 
         <TabsContent value="all" className="mt-6">
-          <UserGrid
-            usersList={paginatedUsers}
-            isLoading={usersLoading}
-            showDeleteOption={currentUserRole === "ADMIN"}
-          />
+          {viewMode === "grid" ? (
+            <UserGrid
+              usersList={paginatedUsers}
+              isLoading={usersLoading}
+              showDeleteOption={currentUserRole === "ADMIN"}
+            />
+          ) : (
+            <UserTable usersList={paginatedUsers} isLoading={usersLoading} />
+          )}
           <PaginationControls />
         </TabsContent>
 
@@ -254,25 +278,32 @@ const UsersPage = () => {
           <MentorInternGrid
             mentorInternPairs={mentorInternPairs}
             isLoading={usersLoading}
-
           />
         </TabsContent>
 
         <TabsContent value="interns" className="mt-6">
-          <UserGrid
-            usersList={paginatedUsers}
-            isLoading={usersLoading}
-            showDeleteOption={currentUserRole === "ADMIN"}
-          />
+          {viewMode === "grid" ? (
+            <UserGrid
+              usersList={paginatedUsers}
+              isLoading={usersLoading}
+              showDeleteOption={currentUserRole === "ADMIN"}
+            />
+          ) : (
+            <UserTable usersList={paginatedUsers} isLoading={usersLoading} />
+          )}
           <PaginationControls />
         </TabsContent>
 
         <TabsContent value="mentors" className="mt-6">
-          <UserGrid
-            usersList={paginatedUsers}
-            isLoading={usersLoading}
-            showDeleteOption={currentUserRole === "ADMIN"}
-          />
+          {viewMode === "grid" ? (
+            <UserGrid
+              usersList={paginatedUsers}
+              isLoading={usersLoading}
+              showDeleteOption={currentUserRole === "ADMIN"}
+            />
+          ) : (
+            <UserTable usersList={paginatedUsers} isLoading={usersLoading} />
+          )}
           <PaginationControls />
         </TabsContent>
 

@@ -4,14 +4,20 @@ import { useGetUserData } from "@/services/api/user.api";
 import { Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useGetTotalHours } from "@/services/api/time.api";
+import { useNavigate } from "react-router-dom";
 
 const DataCard = (data: {
   title: string;
   value: string | number;
   description: string;
+  link?: string;
 }) => {
+  const navigate = useNavigate();
   return (
-    <Card className="gap-2 flex-1">
+    <Card
+      className={cn("gap-2 flex-1", data.link && "cursor-pointer transition-shadow hover:shadow-md")}
+      onClick={() => data.link && navigate(data.link)}
+    >
       <CardHeader className="flex flex-row items-center  space-y-0 gap-4 ">
         <CardTitle className="text-sm font-medium ">{data.title}</CardTitle>
         <Users className="h-4 w-4 " />
@@ -25,6 +31,7 @@ const DataCard = (data: {
 };
 
 const DataView = () => {
+  const navigate = useNavigate();
   const { data: userData } = useGetUserData();
   const { data: dashboardData } = useGetDashboardData();
   const { data: totalData } = useGetTotalHours();
@@ -49,21 +56,25 @@ const DataView = () => {
             title: "Total Interns",
             value: dashboardData?.totalInterns || 0,
             description: "numbers of interns",
+            link: "/admin/users",
           },
           {
             title: "Total Mentors",
             value: dashboardData?.totalMentors || 0,
             description: "numbers of mentors",
+            link: "/admin/users",
           },
           {
             title: "Completed Projects",
             value: dashboardData?.completedProjects || 0,
             description: "numbers of projects completed",
+            link: "/admin/project",
           },
           {
             title: "Average Progress",
             value: dashboardData?.averageProgress || 0,
             description: "Average progress of all interns",
+            link: "/admin/analytics",
           },
         ];
       case "MENTOR":
@@ -72,21 +83,25 @@ const DataView = () => {
             title: "Assigned Interns",
             value: dashboardData?.totalInterns   || 0,
             description: "numbers of interns assigned",
+            link: "/mentor/dashboard",
           },
           {
             title: "Average Progress",
             value: dashboardData?.averageProgress || 0,
             description: "Average progress of interns",
+            link: "/mentor/dashboard",
           },
           {
             title: "Active Sessions",
             value: dashboardData?.activeSessions || 0,
             description: "Active mentoring sessions",
+            link: "/mentor/dashboard",
           },
           {
             title: "Pending Reviews",
             value: dashboardData?.pendingReviews || 0,
             description: "numbers of pending reviews",
+            link: "/mentor/marks",
           },
         ];
       case "INTERN":
@@ -95,6 +110,7 @@ const DataView = () => {
             title: "Active Project",
             value: dashboardData?.activeProject || 0,
             description: "Current project assigned",
+            link: "/intern/dashboard",
           },
           {
             title: "Current Phase",
@@ -103,6 +119,7 @@ const DataView = () => {
               userData?.currentPhase?.[0]?.name ||
               "None",
             description: "Current phase of the internship",
+            link: "/intern/milestones",
           },
         ];
 
@@ -123,7 +140,10 @@ const DataView = () => {
       )}
     >
       {userData?.role === "INTERN" && totalData && (
-        <Card className="gap-2 flex-1">
+        <Card
+          className="gap-2 flex-1 cursor-pointer transition-shadow hover:shadow-md"
+          onClick={() => navigate("/intern/time-tracking")}
+        >
           <CardHeader className="flex flex-row items-center space-y-0 gap-4">
             <CardTitle className="text-sm font-medium">
               Total Hours Worked
@@ -158,12 +178,14 @@ const DataView = () => {
           title: string;
           value: string | number;
           description: string;
+          link?: string;
         }) => (
           <DataCard
             key={item.title}
             title={item.title}
             value={item.value}
             description={item.description}
+            link={item.link}
           />
         )
       )}

@@ -31,7 +31,7 @@ const AnalyticsSubNav = () => (
           cn(
             "flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-t-md whitespace-nowrap transition-colors",
             isActive
-              ? "border-b-2 border-primary text-primary"
+              ? "border-b-2 border-primary text-primary bg-primary/5"
               : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
           )
         }

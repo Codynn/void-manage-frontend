@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { format, addDays, parseISO } from "date-fns";
+import { format, addDays, parseISO, isToday } from "date-fns";
 import {
   Plus,
   ChevronLeft,
@@ -439,6 +439,56 @@ const SpaceCard = ({ space, date, currentUserId, isAdmin }: SpaceCardProps) => {
 };
 
 // -----------------------------------------------------------------------
+// Status summary bar — shows live availability when viewing today
+// -----------------------------------------------------------------------
+
+const SpaceStatusChip = ({ space, date, onClick }: { space: ISpace; date: string; onClick: (space: ISpace) => void }) => {
+  const { data: availability } = useGetSpaceAvailability(space._id, date);
+  const busy = availability?.busy || [];
+  const now = format(new Date(), "HH:mm");
+
+  const current = busy.find((b) => b.startTime <= now && (b.endTime === "(open)" || b.endTime > now));
+  const upcoming = busy
+    .filter((b) => b.startTime > now)
+    .sort((a, b) => a.startTime.localeCompare(b.startTime))[0];
+  const upcomingSoon = upcoming && (toMinutes(upcoming.startTime) - toMinutes(now)) <= 30;
+
+  let dotColor = "bg-green-500";
+  let label = "Free";
+  if (current) {
+    dotColor = "bg-red-500";
+    label = `Until ${current.endTime === "(open)" ? "—" : current.endTime}`;
+  } else if (upcomingSoon) {
+    dotColor = "bg-yellow-500";
+    label = `At ${upcoming.startTime}`;
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => onClick(space)}
+      className="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs bg-card cursor-pointer hover:border-primary/40 hover:shadow-sm transition-all"
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
+      <span className="font-medium text-foreground">{space.name}</span>
+      <span className="text-muted-foreground">{label}</span>
+    </button>
+  );
+};
+
+const TodayStatusBar = ({ spaces, date, onClickSpace }: { spaces: ISpace[]; date: string; onClickSpace: (space: ISpace) => void }) => {
+  if (!isToday(parseISO(date)) || !spaces.length) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span className="text-xs font-medium text-muted-foreground mr-1">Now:</span>
+      {spaces.map((s) => (
+        <SpaceStatusChip key={s._id} space={s} date={date} onClick={onClickSpace} />
+      ))}
+    </div>
+  );
+};
+
+// -----------------------------------------------------------------------
 // Admin: inline room / space creation dialogs
 // -----------------------------------------------------------------------
 
@@ -605,6 +655,20 @@ const SpaceCalendarPage = () => {
   const [activeRoom, setActiveRoom] = useState<string>("");
   const [addRoomOpen, setAddRoomOpen] = useState(false);
   const [addSpaceOpen, setAddSpaceOpen] = useState(false);
+  const [highlightedSpace, setHighlightedSpace] = useState<string | null>(null);
+
+  const handleChipClick = (space: ISpace) => {
+    const roomId = typeof space.room === "object" ? space.room?._id : space.room;
+    if (roomId) setActiveRoom(roomId);
+    else if (!space.room) setActiveRoom(UNGROUPED);
+
+    setHighlightedSpace(space._id);
+    setTimeout(() => {
+      const el = document.getElementById(`space-card-${space._id}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 50);
+    setTimeout(() => setHighlightedSpace(null), 1500);
+  };
 
   const roomList: IRoom[] = rooms || [];
   const spaceList: ISpace[] = spaces || [];
@@ -661,6 +725,9 @@ const SpaceCalendarPage = () => {
         </span>
       </div>
 
+      {/* Live status summary (today only) */}
+      <TodayStatusBar spaces={spaceList} date={date} onClickSpace={handleChipClick} />
+
       {/* Room tabs */}
       <div className="flex items-center gap-1 border-b overflow-x-auto">
         {tabs.map((t) => (
@@ -701,13 +768,20 @@ const SpaceCalendarPage = () => {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {spacesInTab.map((space) => (
-            <SpaceCard
+            <div
               key={space._id}
-              space={space}
-              date={date}
-              currentUserId={user?._id || ""}
-              isAdmin={isAdmin}
-            />
+              id={`space-card-${space._id}`}
+              className={`transition-all duration-500 rounded-lg ${
+                highlightedSpace === space._id ? "ring-2 ring-primary shadow-lg" : ""
+              }`}
+            >
+              <SpaceCard
+                space={space}
+                date={date}
+                currentUserId={user?._id || ""}
+                isAdmin={isAdmin}
+              />
+            </div>
           ))}
           {isAdmin && currentTab !== UNGROUPED && (
             <button

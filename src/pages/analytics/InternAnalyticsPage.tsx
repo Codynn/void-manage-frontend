@@ -22,13 +22,13 @@ const InternAnalyticsPage = () => {
       <Skeleton className="h-10 w-64" />
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {Array.from({ length: 5 }).map((_, i) => (
-          <Skeleton key={i} className="h-24 rounded-lg" />
+          <Skeleton key={i} className="h-20 rounded-lg" />
         ))}
       </div>
-      <Skeleton className="h-40 rounded-lg" />
+      <Skeleton className="h-32 rounded-lg" />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <Skeleton className="h-48 rounded-lg" />
-        <Skeleton className="h-48 rounded-lg" />
+        <Skeleton className="h-40 rounded-lg" />
+        <Skeleton className="h-40 rounded-lg" />
       </div>
     </main>
   );
@@ -52,8 +52,7 @@ const InternAnalyticsPage = () => {
       <TitleHeader title={`${summary.username}'s Performance`} description={[collegeName, batchName, deptName].filter(Boolean).join(" · ") || "Intern analytics"} link="/admin/users" />
       <AnalyticsFilters query={query} onChange={setQuery} showEntityFilters={false} />
 
-      {/* Summary row */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
         <StatCard label="Days Completed" value={summary.daysCompleted} subtitle={`of ${summary.duration} days`} />
         <StatCard label="Overall Progress" value={`${summary.overallProgress}%`} icon={Flag} />
         <StatCard label="Attendance Rate" value={`${attendance.attendanceRate}%`} subtitle={`${attendance.daysPresent}/${attendance.workingDays} days`} icon={Clock} />
@@ -61,57 +60,54 @@ const InternAnalyticsPage = () => {
         <StatCard label="Marks Rank" value={marks.rank ? `#${marks.rank}` : "—"} subtitle={`of ${marks.totalPeers} peers`} icon={Trophy} />
       </div>
 
-      {/* Attendance section */}
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Clock className="h-4 w-4" />Attendance</CardTitle></CardHeader>
+        <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Clock className="h-3.5 w-3.5" />Attendance</CardTitle></CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-            <div><p className="text-muted-foreground">Total Check-ins</p><p className="font-semibold text-lg">{attendance.totalCheckIns}</p></div>
-            <div><p className="text-muted-foreground">Total Hours</p><p className="font-semibold text-lg">{attendance.totalHoursWorked}h</p></div>
-            <div><p className="text-muted-foreground">Avg Hours/Day</p><p className="font-semibold text-lg">{attendance.avgHoursPerDay}h</p></div>
-            <div><p className="text-muted-foreground">Flagged</p><p className="font-semibold text-lg">{attendance.lateCount}</p></div>
+            <div><p className="text-xs text-muted-foreground">Total Check-ins</p><p className="font-semibold text-lg tabular-nums">{attendance.totalCheckIns}</p></div>
+            <div><p className="text-xs text-muted-foreground">Total Hours</p><p className="font-semibold text-lg tabular-nums">{attendance.totalHoursWorked}h</p></div>
+            <div><p className="text-xs text-muted-foreground">Avg Hours/Day</p><p className="font-semibold text-lg tabular-nums">{attendance.avgHoursPerDay}h</p></div>
+            <div><p className="text-xs text-muted-foreground">Flagged</p><p className="font-semibold text-lg tabular-nums">{attendance.lateCount}</p></div>
           </div>
         </CardContent>
       </Card>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Leaves */}
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><CalendarDays className="h-4 w-4" />Leaves</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><CalendarDays className="h-3.5 w-3.5" />Leaves</CardTitle></CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-sm">Total days taken: <strong>{leaves.totalTaken}</strong> (in period: {leaves.inPeriod} requests)</p>
+            <p className="text-sm">Total days taken: <strong>{leaves.totalTaken}</strong> <span className="text-muted-foreground">(in period: {leaves.inPeriod} requests)</span></p>
             {leaves.byType.length > 0 && (
               <div className="space-y-1">{leaves.byType.map((t) => (
                 <div key={t.type} className="flex justify-between text-sm">
-                  <span>{t.type.replace(/_/g, " ")}</span><span>{t.days} days</span>
+                  <span>{t.type.replace(/_/g, " ")}</span><span className="tabular-nums">{t.days} days</span>
                 </div>
               ))}</div>
             )}
             {leaves.remainingBalance.length > 0 && (
-              <>
-                <p className="text-xs font-medium text-muted-foreground pt-2 border-t">Remaining Balance</p>
+              <div className="border-t pt-3">
+                <h4 className="text-xs font-medium text-muted-foreground mb-2">Remaining Balance</h4>
                 <div className="space-y-1">{leaves.remainingBalance.map((b) => (
                   <div key={b.leaveType} className="flex justify-between text-sm">
                     <span>{b.leaveType.replace(/_/g, " ")}</span>
-                    <span>{b.remaining}/{b.total}</span>
+                    <span className="tabular-nums">{b.remaining}/{b.total}</span>
                   </div>
                 ))}</div>
-              </>
+              </div>
             )}
           </CardContent>
         </Card>
 
-        {/* Projects */}
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><FolderKanban className="h-4 w-4" />Projects</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><FolderKanban className="h-3.5 w-3.5" />Projects</CardTitle></CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-sm">Tasks: <strong>{projects.tasksCompleted}/{projects.totalTasks}</strong> ({projects.taskCompletionRate}% complete)</p>
+            <p className="text-sm">Tasks: <strong>{projects.tasksCompleted}/{projects.totalTasks}</strong> <span className="text-muted-foreground">({projects.taskCompletionRate}% complete)</span></p>
             {projects.projects.length > 0 && (
-              <div className="space-y-2">{projects.projects.map((p) => (
-                <div key={p._id} className="flex justify-between text-sm items-center">
+              <div className="space-y-1.5">{projects.projects.map((p) => (
+                <div key={p._id} className="flex justify-between text-sm items-center py-1 rounded px-1 hover:bg-muted/50 transition-colors">
                   <span>{p.name}</span>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground">{p.progress}%</span>
+                    <span className="text-xs text-muted-foreground tabular-nums">{p.progress}%</span>
                     <Badge variant={p.status === "COMPLETED" ? "secondary" : "default"} className="text-xs">{p.status}</Badge>
                   </div>
                 </div>
@@ -122,32 +118,37 @@ const InternAnalyticsPage = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Milestones */}
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Flag className="h-4 w-4" />Milestones</CardTitle></CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <p>Phases: <strong>{milestones.completedPhases}/{milestones.totalPhases}</strong> completed</p>
-            {milestones.currentPhase && <p>Current phase: <strong>{milestones.currentPhase.name}</strong></p>}
-            <p>Checkpoints: {Object.entries(milestones.checkpointsByStatus).map(([s, c]) => (
-              <span key={s} className="mr-3">{s}: <strong>{c}</strong></span>
-            ))}</p>
-            <p>Checklist: <strong>{milestones.dailyChecklistCompletion.completed}/{milestones.dailyChecklistCompletion.total}</strong> ({milestones.dailyChecklistCompletion.rate}%)</p>
+          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Flag className="h-3.5 w-3.5" />Milestones</CardTitle></CardHeader>
+          <CardContent>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between"><span className="text-muted-foreground">Phases</span><span className="font-medium tabular-nums">{milestones.completedPhases}/{milestones.totalPhases} completed</span></div>
+              {milestones.currentPhase && <div className="flex justify-between"><span className="text-muted-foreground">Current</span><span className="font-medium">{milestones.currentPhase.name}</span></div>}
+              <div className="flex justify-between"><span className="text-muted-foreground">Checklist</span><span className="font-medium tabular-nums">{milestones.dailyChecklistCompletion.completed}/{milestones.dailyChecklistCompletion.total} ({milestones.dailyChecklistCompletion.rate}%)</span></div>
+              {Object.keys(milestones.checkpointsByStatus).length > 0 && (
+                <div className="border-t pt-2 mt-2">
+                  <h4 className="text-xs font-medium text-muted-foreground mb-1.5">Checkpoints</h4>
+                  <div className="flex gap-4">{Object.entries(milestones.checkpointsByStatus).map(([s, c]) => (
+                    <span key={s} className="text-sm">{s}: <strong className="tabular-nums">{c}</strong></span>
+                  ))}</div>
+                </div>
+              )}
+            </div>
           </CardContent>
         </Card>
 
-        {/* Marks */}
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><GraduationCap className="h-4 w-4" />Marks</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><GraduationCap className="h-3.5 w-3.5" />Marks</CardTitle></CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-sm">Overall average: <strong>{marks.overallAverage}/10</strong></p>
+            <p className="text-sm">Overall average: <strong className="tabular-nums">{marks.overallAverage}/10</strong></p>
             {marks.scores.length > 0 && (
-              <div className="space-y-2">{marks.scores.map((s) => (
+              <div className="space-y-2.5">{marks.scores.map((s) => (
                 <div key={s.category} className="space-y-1">
                   <div className="flex justify-between text-sm">
-                    <span>{s.category.replace(/_/g, " ")}</span><span className="font-medium">{s.score}/10</span>
+                    <span>{s.category.replace(/_/g, " ")}</span><span className="font-medium tabular-nums">{s.score}/10</span>
                   </div>
-                  <div className="h-2 bg-muted rounded overflow-hidden">
-                    <div className="h-full bg-primary rounded" style={{ width: `${s.score * 10}%` }} />
+                  <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${s.score * 10}%` }} />
                   </div>
                 </div>
               ))}</div>
@@ -156,16 +157,15 @@ const InternAnalyticsPage = () => {
         </Card>
       </div>
 
-      {/* Timeline */}
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm">Recent Activity Timeline</CardTitle></CardHeader>
+        <CardHeader className="pb-2"><CardTitle className="text-sm">Recent Activity</CardTitle></CardHeader>
         <CardContent>
           {timeline.length === 0 ? <p className="text-sm text-muted-foreground">No activity in this period</p> : (
-            <div className="space-y-2">{timeline.map((e, i) => (
-              <div key={i} className="flex items-center gap-3 text-sm border-b last:border-0 pb-2">
-                <Badge variant="outline" className="text-xs w-16 justify-center">{e.type}</Badge>
-                <span className="flex-1">{e.detail}</span>
-                <span className="text-xs text-muted-foreground">{new Date(e.time).toLocaleString()}</span>
+            <div className="space-y-0">{timeline.map((e, i) => (
+              <div key={i} className="flex items-center gap-3 text-sm py-2.5 rounded-md px-2 odd:bg-muted/30 transition-colors hover:bg-muted/50">
+                <Badge variant="outline" className="text-xs w-16 justify-center shrink-0">{e.type}</Badge>
+                <span className="flex-1 truncate">{e.detail}</span>
+                <span className="text-xs text-muted-foreground shrink-0">{new Date(e.time).toLocaleString()}</span>
               </div>
             ))}</div>
           )}

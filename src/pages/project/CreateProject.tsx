@@ -258,12 +258,11 @@ const CreateProject = () => {
                   htmlFor="start"
                   className="text-sm font-medium text-foreground"
                 >
-                  Start Date <span className="text-destructive">*</span>
+                  Start Date
                 </label>
                 <Controller
                   name="timeline.start"
                   control={control}
-                  rules={{ required: "Start date is required" }}
                   render={({ field }) => (
                     <DatePicker
                       date={
@@ -291,13 +290,12 @@ const CreateProject = () => {
                   htmlFor="end"
                   className="text-sm font-medium text-foreground"
                 >
-                  End Date <span className="text-destructive">*</span>
+                  End Date
                 </label>
                 <Controller
                   name="timeline.end"
                   control={control}
                   rules={{
-                    required: "End date is required",
                     validate: (value) => {
                       const startDate = watch("timeline.start");
                       if (

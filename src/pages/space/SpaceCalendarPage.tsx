@@ -7,7 +7,16 @@ import {
   LoaderCircle,
   History,
   Users,
+  MoreVertical,
+  Pencil,
+  Trash2,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import TitleHeader from "@/components/layout/TitleHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,6 +44,8 @@ import {
   useRelocateRoutineOccurrence,
   useCreateRoom,
   useCreateSpace,
+  useUpdateSpace,
+  useArchiveSpace,
   useGetSpaceAuditLog,
 } from "@/services/api/space.api";
 import { useGetUserData } from "@/services/api/user.api";
@@ -98,12 +109,43 @@ const SpaceCard = ({ space, date, currentUserId, isAdmin }: SpaceCardProps) => {
   const { mutate: cancelAllocation } = useCancelAllocation();
   const { mutate: deleteRoutine } = useDeleteRoutine();
   const { mutate: relocateOccurrence } = useRelocateRoutineOccurrence();
+  const { mutate: updateSpace, isPending: updatingSpace } = useUpdateSpace();
+  const { mutate: archiveSpace, isPending: archivingSpace } = useArchiveSpace();
 
   const [bookingSlot, setBookingSlot] = useState<{ start: string; end: string } | null>(null);
   const [purpose, setPurpose] = useState("");
   const [repeatWeekly, setRepeatWeekly] = useState(false);
   const [selectedBlock, setSelectedBlock] = useState<ISpaceAvailabilityBlock | null>(null);
   const [dragRange, setDragRange] = useState<{ anchor: number; cursor: number } | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [editName, setEditName] = useState(space.name);
+  const [editCapacity, setEditCapacity] = useState(space.capacity ? String(space.capacity) : "");
+  const [editLocation, setEditLocation] = useState(space.location || "");
+
+  const openEdit = () => {
+    setEditName(space.name);
+    setEditCapacity(space.capacity ? String(space.capacity) : "");
+    setEditLocation(space.location || "");
+    setEditOpen(true);
+  };
+
+  const submitEdit = () => {
+    if (!editName.trim()) return;
+    updateSpace(
+      {
+        id: space._id,
+        name: editName.trim(),
+        capacity: editCapacity ? Number(editCapacity) : undefined,
+        location: editLocation.trim() || undefined,
+      },
+      { onSuccess: () => setEditOpen(false) }
+    );
+  };
+
+  const confirmDelete = () => {
+    archiveSpace(space._id, { onSuccess: () => setDeleteOpen(false) });
+  };
 
   const busy = availability?.busy || [];
   const dayName = availability?.dayName || DAY_NAMES[parseISO(date).getDay()];
@@ -237,14 +279,38 @@ const SpaceCard = ({ space, date, currentUserId, isAdmin }: SpaceCardProps) => {
   return (
     <Card className="overflow-hidden">
       <CardHeader className="pb-2">
-        <CardTitle className="text-sm flex items-center justify-between">
-          <span>{space.name}</span>
-          {space.capacity ? (
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <Users className="h-3 w-3" />
-              {space.capacity}
-            </span>
-          ) : null}
+        <CardTitle className="text-sm flex items-center justify-between gap-2">
+          <span className="truncate">{space.name}</span>
+          <div className="flex items-center gap-1 shrink-0">
+            {space.capacity ? (
+              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                <Users className="h-3 w-3" />
+                {space.capacity}
+              </span>
+            ) : null}
+            {isAdmin && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="h-6 w-6">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={openEdit}>
+                    <Pencil className="h-4 w-4 mr-2" />
+                    Edit
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="text-destructive focus:text-destructive"
+                    onClick={() => setDeleteOpen(true)}
+                  >
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
         </CardTitle>
         {space.location ? (
           <p className="text-xs text-muted-foreground">{space.location}</p>
@@ -430,6 +496,56 @@ const SpaceCard = ({ space, date, currentUserId, isAdmin }: SpaceCardProps) => {
             )}
             <Button variant="ghost" onClick={() => setSelectedBlock(null)}>
               Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit space dialog (admin) */}
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit space</DialogTitle>
+            <DialogDescription>Update this space's details.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label>Name</Label>
+              <Input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="e.g. Desk 3" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label>Capacity</Label>
+                <Input type="number" min={1} value={editCapacity} onChange={(e) => setEditCapacity(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <Label>Location</Label>
+                <Input value={editLocation} onChange={(e) => setEditLocation(e.target.value)} />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button onClick={submitEdit} disabled={updatingSpace || !editName.trim()}>
+              {updatingSpace ? "Saving..." : "Save"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete space dialog (admin) */}
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete {space.name}?</DialogTitle>
+            <DialogDescription>
+              This archives the space and removes it from the calendar. Existing bookings are kept for records.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setDeleteOpen(false)}>Cancel</Button>
+            <Button variant="destructive" onClick={confirmDelete} disabled={archivingSpace}>
+              {archivingSpace ? "Deleting..." : "Delete"}
             </Button>
           </DialogFooter>
         </DialogContent>

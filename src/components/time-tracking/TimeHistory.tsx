@@ -10,12 +10,12 @@ import {
 } from "../ui/card";
 import { Clock, Calendar } from "lucide-react";
 import { Badge } from "../ui/badge";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "../ui/select";
 import { DatePicker } from "../ui/date-picker";
 import type { ITimeDataBase } from "@/types/time.type";
@@ -26,7 +26,7 @@ const formatDuration = (hoursInput: number) => {
   const hours = Math.floor(hoursInput);
   const mins = Math.round((hoursInput - hours) * 60);
   return `${hours}h ${mins}m`;
-};  
+};
 
 function formatToTimeOnly(isoString: string): string {
   const date = new Date(isoString);
@@ -39,7 +39,7 @@ function formatToTimeOnly(isoString: string): string {
 
 const TimeHistory = () => {
   const { data: userData } = useGetUserData();
-  
+
   // Date filtering state
   const [dateFilter, setDateFilter] = useState<string>("today");
   const [customStartDate, setCustomStartDate] = useState<Date | undefined>();
@@ -51,12 +51,12 @@ const TimeHistory = () => {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const endOfToday = new Date(today);
     endOfToday.setHours(23, 59, 59, 999);
-    
+
     switch (dateFilter) {
       case "today":
         return {
           startDate: today.toISOString(), // Start of today (00:00:00)
-          endDate: endOfToday.toISOString() // End of today (23:59:59.999)
+          endDate: endOfToday.toISOString(), // End of today (23:59:59.999)
         };
       case "yesterday":
         const yesterday = new Date(today);
@@ -65,7 +65,7 @@ const TimeHistory = () => {
         endOfYesterday.setHours(23, 59, 59, 999);
         return {
           startDate: yesterday.toISOString(),
-          endDate: endOfYesterday.toISOString()
+          endDate: endOfYesterday.toISOString(),
         };
       case "thisWeek":
         const startOfWeek = new Date(today);
@@ -75,47 +75,49 @@ const TimeHistory = () => {
         startOfWeek.setDate(today.getDate() - daysToMonday);
         return {
           startDate: startOfWeek.toISOString(),
-          endDate: endOfToday.toISOString()
+          endDate: endOfToday.toISOString(),
         };
       case "last7Days":
         const last7Days = new Date(today);
         last7Days.setDate(today.getDate() - 6); // 6 days ago + today = 7 days
         return {
           startDate: last7Days.toISOString(),
-          endDate: endOfToday.toISOString()
+          endDate: endOfToday.toISOString(),
         };
       case "thisMonth":
         const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
         return {
           startDate: startOfMonth.toISOString(),
-          endDate: endOfToday.toISOString()
+          endDate: endOfToday.toISOString(),
         };
       case "last30Days":
         const last30Days = new Date(today);
         last30Days.setDate(today.getDate() - 29); // 29 days ago + today = 30 days
         return {
           startDate: last30Days.toISOString(),
-          endDate: endOfToday.toISOString()
+          endDate: endOfToday.toISOString(),
         };
       case "custom":
         return {
-          startDate: customStartDate ? customStartDate.toISOString() : undefined,
-          endDate: customEndDate ? customEndDate.toISOString() : undefined
+          startDate: customStartDate
+            ? customStartDate.toISOString()
+            : undefined,
+          endDate: customEndDate ? customEndDate.toISOString() : undefined,
         };
       default:
         return {
           startDate: undefined,
-          endDate: undefined
+          endDate: undefined,
         };
     }
   };
 
   const { startDate, endDate } = getDateRange();
-  
+
   const { data: checkInHistory, isLoading } = useGetCheckInHistory(
     userData?.username,
     startDate,
-    endDate
+    endDate,
   );
 
   const renderSkeleton = () => {
@@ -165,7 +167,7 @@ const TimeHistory = () => {
             </Select>
           </div>
         </div>
-        
+
         {dateFilter === "custom" && (
           <div className="flex items-center gap-4 mt-4 pt-4 border-t">
             <div className="flex items-center gap-2">
@@ -206,17 +208,21 @@ const TimeHistory = () => {
           <div className="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
             <div className="flex items-center justify-between">
               <p className="text-sm text-blue-700">
-                Showing entries for: {" "}
-                {startDate && endDate && 
-                 new Date(startDate).toLocaleDateString() === new Date(endDate).toLocaleDateString() ? (
+                Showing entries for:{" "}
+                {startDate &&
+                endDate &&
+                new Date(startDate).toLocaleDateString() ===
+                  new Date(endDate).toLocaleDateString() ? (
                   <span className="font-medium">
                     {new Date(startDate).toLocaleDateString()}
                   </span>
                 ) : (
                   <span className="font-medium">
-                      {startDate ? new Date(startDate).toLocaleDateString() : 'Start'}
-                      {" → "} 
-                      {endDate ? new Date(endDate).toLocaleDateString() : 'End'}
+                    {startDate
+                      ? new Date(startDate).toLocaleDateString()
+                      : "Start"}
+                    {" → "}
+                    {endDate ? new Date(endDate).toLocaleDateString() : "End"}
                   </span>
                 )}
               </p>
@@ -228,59 +234,63 @@ const TimeHistory = () => {
             </div>
           </div>
         )}
-        
+
         <div className="space-y-3">
           {isLoading ? (
             renderSkeleton()
           ) : checkInHistory?.items?.length === 0 ? (
-            <div className="text-center py-8">
+            <div className="text-center py-8 flex flex-col items-center justify-center ">
               <Clock className="w-12 h-12 text-gray-600 mx-auto mb-4" />
               <p className="text-gray-600">No time entries found</p>
             </div>
           ) : (
             [...(checkInHistory?.items || [])]
-              .sort((a: ITimeDataBase, b: ITimeDataBase) => new Date(b.checkInTime).getTime() - new Date(a.checkInTime).getTime())
+              .sort(
+                (a: ITimeDataBase, b: ITimeDataBase) =>
+                  new Date(b.checkInTime).getTime() -
+                  new Date(a.checkInTime).getTime(),
+              )
               .map((entry: ITimeDataBase) => (
-              <div
-                key={entry?._id}
-                className="flex items-center justify-between p-4 bg-gray-100 rounded-lg"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-4">
-                    <span className="text-gray-800 font-medium">
-                      {new Date(entry?.checkInTime).toLocaleDateString()}
-                    </span>
-                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                      <span>{formatToTimeOnly(entry?.checkInTime)}</span>
-                      {entry?.checkOutTime ? (
-                        <>
-                          <span>→</span>
-                          <span>{formatToTimeOnly(entry?.checkOutTime)}</span>
-                        </>
-                      ) : (
-                        <Badge className="bg-green-500 text-white ml-2">
-                          Active
-                        </Badge>
-                      )}
+                <div
+                  key={entry?._id}
+                  className="flex items-center justify-between p-4 bg-gray-100 rounded-lg"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-4">
+                      <span className="text-gray-800 font-medium">
+                        {new Date(entry?.checkInTime).toLocaleDateString()}
+                      </span>
+                      <div className="flex items-center gap-2 text-sm text-gray-600">
+                        <span>{formatToTimeOnly(entry?.checkInTime)}</span>
+                        {entry?.checkOutTime ? (
+                          <>
+                            <span>→</span>
+                            <span>{formatToTimeOnly(entry?.checkOutTime)}</span>
+                          </>
+                        ) : (
+                          <Badge className="bg-green-500 text-white ml-2">
+                            Active
+                          </Badge>
+                        )}
+                      </div>
+                      <CheckInEntryBadges entry={entry} />
                     </div>
-                    <CheckInEntryBadges entry={entry} />
+                  </div>
+                  <div className="text-right">
+                    {entry?.checkOutTime ? (
+                      <span
+                        className={`font-medium ${entry.flagged ? "text-gray-400 line-through" : "text-gray-800"}`}
+                      >
+                        {formatDuration(entry?.durationHours || 0)}
+                      </span>
+                    ) : (
+                      <span className="text-green-500 font-medium">
+                        In Progress
+                      </span>
+                    )}
                   </div>
                 </div>
-                <div className="text-right">
-                  {entry?.checkOutTime ? (
-                    <span
-                      className={`font-medium ${entry.flagged ? "text-gray-400 line-through" : "text-gray-800"}`}
-                    >
-                      {formatDuration(entry?.durationHours || 0)}
-                    </span>
-                  ) : (
-                    <span className="text-green-500 font-medium">
-                      In Progress
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))
+              ))
           )}
         </div>
       </CardContent>

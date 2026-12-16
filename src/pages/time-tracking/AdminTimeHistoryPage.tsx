@@ -17,7 +17,7 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
+  SelectValue,
 } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
 import type { ITimeDataBase } from "@/types/time.type";
@@ -65,14 +65,14 @@ const AdminTimeHistoryPage = () => {
       case "today":
         return {
           startDate: toDateString(today),
-          endDate: toDateString(today)
+          endDate: toDateString(today),
         };
       case "yesterday":
         const yesterday = new Date(today);
         yesterday.setDate(yesterday.getDate() - 1);
         return {
           startDate: toDateString(yesterday),
-          endDate: toDateString(yesterday)
+          endDate: toDateString(yesterday),
         };
       case "thisWeek":
         const startOfWeek = new Date(today);
@@ -82,37 +82,39 @@ const AdminTimeHistoryPage = () => {
         startOfWeek.setDate(today.getDate() - daysToMonday);
         return {
           startDate: toDateString(startOfWeek),
-          endDate: toDateString(today)
+          endDate: toDateString(today),
         };
       case "last7Days":
         const last7Days = new Date(today);
         last7Days.setDate(today.getDate() - 6); // 6 days ago + today = 7 days
         return {
           startDate: toDateString(last7Days),
-          endDate: toDateString(today)
+          endDate: toDateString(today),
         };
       case "thisMonth":
         const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
         return {
           startDate: toDateString(startOfMonth),
-          endDate: toDateString(today)
+          endDate: toDateString(today),
         };
       case "last30Days":
         const last30Days = new Date(today);
         last30Days.setDate(today.getDate() - 29); // 29 days ago + today = 30 days
         return {
           startDate: toDateString(last30Days),
-          endDate: toDateString(today)
+          endDate: toDateString(today),
         };
       case "custom":
         return {
-          startDate: customStartDate ? toDateString(customStartDate) : undefined,
-          endDate: customEndDate ? toDateString(customEndDate) : undefined
+          startDate: customStartDate
+            ? toDateString(customStartDate)
+            : undefined,
+          endDate: customEndDate ? toDateString(customEndDate) : undefined,
         };
       default:
         return {
           startDate: undefined,
-          endDate: undefined
+          endDate: undefined,
         };
     }
   };
@@ -122,7 +124,7 @@ const AdminTimeHistoryPage = () => {
   const { data: checkInHistory, isLoading } = useGetCheckInHistory(
     userData?.username,
     startDate,
-    endDate
+    endDate,
   );
 
   const renderSkeleton = () => {
@@ -296,14 +298,20 @@ const AdminTimeHistoryPage = () => {
               <div className="mb-4 p-3 bg-primary/10 rounded-lg border border-primary/20">
                 <div className="flex items-center justify-between">
                   <p className="text-sm text-primary">
-                    Showing entries for: {" "}
+                    Showing entries for:{" "}
                     {startDate && endDate && startDate === endDate ? (
-                      <span className="font-medium">{new Date(startDate).toLocaleDateString()}</span>
+                      <span className="font-medium">
+                        {new Date(startDate).toLocaleDateString()}
+                      </span>
                     ) : (
                       <span className="font-medium">
-                        {startDate ? new Date(startDate).toLocaleDateString() : 'Start'}
+                        {startDate
+                          ? new Date(startDate).toLocaleDateString()
+                          : "Start"}
                         {" → "}
-                        {endDate ? new Date(endDate).toLocaleDateString() : 'End'}
+                        {endDate
+                          ? new Date(endDate).toLocaleDateString()
+                          : "End"}
                       </span>
                     )}
                   </p>
@@ -320,7 +328,7 @@ const AdminTimeHistoryPage = () => {
               {isLoading ? (
                 renderSkeleton()
               ) : checkInHistory?.items?.length === 0 ? (
-                <div className="text-center py-8">
+                <div className="text-center py-8 flex flex-col items-center justify-center">
                   <Clock className="w-12 h-12 text-muted-foreground mb-4" />
                   <p className="text-muted-foreground">No time entries found</p>
                 </div>
@@ -340,7 +348,9 @@ const AdminTimeHistoryPage = () => {
                           {entry?.checkOutTime ? (
                             <>
                               <span>→</span>
-                              <span>{formatToTimeOnly(entry?.checkOutTime)}</span>
+                              <span>
+                                {formatToTimeOnly(entry?.checkOutTime)}
+                              </span>
                             </>
                           ) : (
                             <Badge className="bg-green-500 text-white ml-2">

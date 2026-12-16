@@ -222,6 +222,7 @@ const CreateLinkDialog = () => {
                           <SelectItem value="GITHUB">GitHub</SelectItem>
                           <SelectItem value="PORTFOLIO">Portfolio</SelectItem>
                           <SelectItem value="DOCUMENT">Document</SelectItem>
+                          <SelectItem value="TRELLO">Trello</SelectItem>
                           <SelectItem value="OTHER">Other</SelectItem>
                         </SelectContent>
                       </Select>

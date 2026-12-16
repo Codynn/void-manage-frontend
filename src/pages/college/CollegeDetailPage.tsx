@@ -70,10 +70,13 @@ const CollegeDetailPage = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <GraduationCap className="h-4 w-4" />
-            Interns from {data.name}
-          </CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2">
+              <GraduationCap className="h-4 w-4" />
+              Interns from {data.name}
+            </CardTitle>
+            <AssignInternDialog entityId={data._id} entityName={data.name} field="college" invalidateKey="college" />
+          </div>
         </CardHeader>
         <CardContent>
           {(!data.interns || data.interns.length === 0) ? (

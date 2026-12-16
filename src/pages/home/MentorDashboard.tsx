@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import YourInternSection from "@/components/home/YourInternSection";
 import LinkSection from "@/components/home/LinkSection";
-import CreateLinkDialog from "@/components/home/CreateLinkDialog";
+
 import OnboardingProgressWidget from "@/components/home/OnboardingProgressWidget";
 
 const MentorDashboard = () => {
@@ -72,7 +72,6 @@ const MentorDashboard = () => {
               </Button>
             </Link>
 
-            <CreateLinkDialog />
           </CardContent>
         </Card>
 

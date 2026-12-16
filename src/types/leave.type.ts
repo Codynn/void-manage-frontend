@@ -11,7 +11,6 @@ export const LEAVE_TYPES = {
     BEREAVEMENT_LEAVE: "BEREAVEMENT_LEAVE",
     STUDY_LEAVE: "STUDY_LEAVE",
     UNPAID_LEAVE: "UNPAID_LEAVE",
-    HALF_DAY_LEAVE: "HALF_DAY_LEAVE",
     EMERGENCY_LEAVE: "EMERGENCY_LEAVE",
     PERSONAL_LEAVE: "PERSONAL_LEAVE",
     VACATION_LEAVE: "VACATION_LEAVE",
@@ -29,7 +28,6 @@ export const LEAVE_TYPE_LABELS = {
     BEREAVEMENT_LEAVE: "Bereavement Leave",
     STUDY_LEAVE: "Study Leave",
     UNPAID_LEAVE: "Unpaid Leave",
-    HALF_DAY_LEAVE: "Half Day Leave",
     EMERGENCY_LEAVE: "Emergency Leave",
     PERSONAL_LEAVE: "Personal Leave",
     VACATION_LEAVE: "Vacation Leave",
@@ -38,12 +36,12 @@ export const LEAVE_TYPE_LABELS = {
 
 export type LeaveType = keyof typeof LEAVE_TYPES;
 
-export type LeaveDurationType = "SINGLE_DAY" | "MULTI_DAY" | "SHIFT";
+export type LeaveDurationType = "SINGLE_DAY" | "MULTI_DAY" | "HALF_DAY";
 
 export const LEAVE_DURATION_LABELS: Record<LeaveDurationType, string> = {
-  SINGLE_DAY: "Single Day",
+  SINGLE_DAY: "Full Day",
   MULTI_DAY: "Multiple Days",
-  SHIFT: "Shift (part of a day)",
+  HALF_DAY: "Half Day",
 };
 
 export interface ILeaveRequest {
@@ -53,8 +51,6 @@ export interface ILeaveRequest {
   durationType: LeaveDurationType;
   startDate: string;
   endDate: string;
-  shiftStartTime?: string;
-  shiftEndTime?: string;
   days: number;
   reason: string;
   status: "PENDING" | "APPROVED" | "REJECTED";

@@ -18,7 +18,6 @@ import {
   FileSignature,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import CreateLinkDialog from "@/components/home/CreateLinkDialog";
 import LinkSection from "@/components/home/LinkSection";
 import { Badge } from "@/components/ui/badge";
 import { useGetLeaveRequests } from "@/services/api/leave.api";
@@ -114,7 +113,6 @@ const AdminDashboard = () => {
               </Button>
             </Link>
 
-            <CreateLinkDialog />
           </CardContent>
         </Card>
 

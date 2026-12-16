@@ -13,8 +13,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Plus, LoaderCircle, FileSignature, ListChecks, CalendarDays } from "lucide-react";
-import { useCreateUser } from "@/services/api/user.api";
+import { Plus, LoaderCircle, FileSignature, ListChecks, CalendarDays, UserCheck, Clock } from "lucide-react";
+import { useCreateUser, useGetUsers } from "@/services/api/user.api";
+import type { IUserData } from "@/types/user.type";
 import { useGetDepartments, useGetDepartmentById } from "@/services/api/department.api";
 import { useGetContractTemplates } from "@/services/api/contract.api";
 import { useGetPhaseTemplates } from "@/services/api/milestone.api";
@@ -40,12 +41,17 @@ const AddUserDialog = () => {
   const [departmentId, setDepartmentId] = useState<string>(NONE);
   const [collegeId, setCollegeId] = useState<string>(NONE);
   const [batchId, setBatchId] = useState<string>(NONE);
+  const [mentorId, setMentorId] = useState<string>(NONE);
+  const [startDate, setStartDate] = useState("");
+  const [duration, setDuration] = useState("");
   const [contractTemplate, setContractTemplate] = useState(NONE);
   const [phaseTemplate, setPhaseTemplate] = useState(NONE);
   const [leavePolicy, setLeavePolicy] = useState(NONE);
 
   const createUserMutation = useCreateUser();
   const { data: departments } = useGetDepartments();
+  const { data: usersResponse } = useGetUsers();
+  const mentors = (usersResponse?.items || []).filter((u: IUserData) => u.role === "MENTOR" || u.role === "ADMIN");
   const { data: department } = useGetDepartmentById(departmentId !== NONE ? departmentId : undefined);
   const { data: contractTemplates } = useGetContractTemplates();
   const { data: phaseTemplates } = useGetPhaseTemplates();
@@ -79,11 +85,15 @@ const AddUserDialog = () => {
     }
 
     try {
+      const selectedMentor = mentorId !== NONE ? mentors.find((m: IUserData) => m._id === mentorId) : null;
       await createUserMutation.mutateAsync({
         ...formData,
         department: departmentId !== NONE ? departmentId : undefined,
         college: collegeId !== NONE ? collegeId : undefined,
         batch: batchId !== NONE ? batchId : undefined,
+        mentorUsername: selectedMentor?.username || undefined,
+        startDate: startDate || undefined,
+        duration: duration ? Number(duration) : undefined,
         contractTemplate: contractTemplate !== NONE ? contractTemplate : null,
         phaseTemplate: phaseTemplate !== NONE ? phaseTemplate : null,
         leavePolicy: leavePolicy !== NONE ? leavePolicy : null,
@@ -97,6 +107,9 @@ const AddUserDialog = () => {
       setDepartmentId(NONE);
       setCollegeId(NONE);
       setBatchId(NONE);
+      setMentorId(NONE);
+      setStartDate("");
+      setDuration("");
     } catch (error: any) {
       setError(error.response?.data?.message || "Failed to create user");
     }
@@ -226,6 +239,35 @@ const AddUserDialog = () => {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4">
+            <div className="space-y-2">
+              <Label className="flex items-center gap-1.5"><UserCheck className="h-3.5 w-3.5" />Mentor</Label>
+              <Select value={mentorId} onValueChange={setMentorId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="None" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NONE}>None</SelectItem>
+                  {mentors.map((m: IUserData) => (
+                    <SelectItem key={m._id} value={m._id}>
+                      {m.username}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" />Start Date</Label>
+              <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+            </div>
+
+            <div className="space-y-2">
+              <Label className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" />Duration (days)</Label>
+              <Input type="number" min={1} placeholder="90" value={duration} onChange={(e) => setDuration(e.target.value)} />
             </div>
           </div>
 

@@ -42,7 +42,10 @@ const BatchDetailPage = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Users className="h-4 w-4" />Interns in {data.name}</CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2"><Users className="h-4 w-4" />Interns in {data.name}</CardTitle>
+            <AssignInternDialog entityId={data._id} entityName={data.name} field="batch" invalidateKey="batch" />
+          </div>
         </CardHeader>
         <CardContent>
           {(!data.interns || data.interns.length === 0) ? (

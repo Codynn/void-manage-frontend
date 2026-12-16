@@ -13,6 +13,7 @@ import {
   Github,
   Link2,
   Linkedin,
+  Trello,
   User,
 } from "lucide-react";
 import LinkDialog from "./LinkDialog";
@@ -25,6 +26,7 @@ const iconPack: {
   GITHUB: Github,
   PORTFOLIO: User,
   DOCUMENT: File,
+  TRELLO: Trello,
   OTHER: AlignVerticalJustifyCenter,
 };
 
@@ -54,11 +56,14 @@ const LinkSection = () => {
 
   return (
     <Card className="bg-card border-border">
-      <CardHeader>
-        <CardTitle className="text-foreground">Quick Links</CardTitle>
-        <CardDescription className="text-muted-foreground">
-          Access admin tools and resources
-        </CardDescription>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+        <div>
+          <CardTitle className="text-foreground">Quick Links</CardTitle>
+          <CardDescription className="text-muted-foreground">
+            Access admin tools and resources
+          </CardDescription>
+        </div>
+        <CreateLinkDialog />
       </CardHeader>
 
       <CardContent>
@@ -72,10 +77,9 @@ const LinkSection = () => {
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <Link2 className="h-10 w-10 text-muted-foreground mb-3" />
             <p className="text-sm font-medium text-foreground mb-1">No quick links yet</p>
-            <p className="text-xs text-muted-foreground mb-4">
+            <p className="text-xs text-muted-foreground">
               Create your first link to share resources with your team.
             </p>
-            <CreateLinkDialog />
           </div>
         )}
       </CardContent>

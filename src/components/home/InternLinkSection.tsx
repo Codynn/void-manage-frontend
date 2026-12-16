@@ -13,6 +13,7 @@ import {
   Github,
   Link2,
   Linkedin,
+  Trello,
   User,
 } from "lucide-react";
 import LinkDialog from "./LinkDialog";
@@ -24,6 +25,7 @@ const iconPack: {
   GITHUB: Github,
   PORTFOLIO: User,
   DOCUMENT: File,
+  TRELLO: Trello,
   OTHER: AlignVerticalJustifyCenter,
 };
 

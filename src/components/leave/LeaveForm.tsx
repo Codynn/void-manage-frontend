@@ -6,7 +6,6 @@ import {
   CardTitle,
 } from '../ui/card';
 import { Label } from '../ui/label';
-import { Input } from '../ui/input';
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
 import {
@@ -54,8 +53,6 @@ const LeaveForm = () => {
       durationType: 'SINGLE_DAY',
       startDate: '',
       endDate: '',
-      shiftStartTime: '',
-      shiftEndTime: '',
       reason: '',
     },
   });
@@ -64,10 +61,7 @@ const LeaveForm = () => {
 
   const startDate = watch('startDate');
   const endDate = watch('endDate');
-  const shiftStartTime = watch('shiftStartTime');
-  const shiftEndTime = watch('shiftEndTime');
 
-  // Dates that already have approved/pending leaves, to warn & highlight.
   const bookedDates: { date: Date; status: string }[] = myLeaves
     .filter((l) => l.status !== 'REJECTED')
     .flatMap((l) => {
@@ -82,15 +76,8 @@ const LeaveForm = () => {
     });
 
   useEffect(() => {
-    if (durationType === 'SHIFT') {
-      if (shiftStartTime && shiftEndTime) {
-        const [sh, sm] = shiftStartTime.split(':').map(Number);
-        const [eh, em] = shiftEndTime.split(':').map(Number);
-        const hours = eh + em / 60 - (sh + sm / 60);
-        setRequestedDays(hours > 0 ? Math.round((hours / 8) * 100) / 100 : 0);
-      } else {
-        setRequestedDays(0);
-      }
+    if (durationType === 'HALF_DAY') {
+      setRequestedDays(startDate ? 0.5 : 0);
     } else if (durationType === 'SINGLE_DAY') {
       setRequestedDays(startDate ? 1 : 0);
     } else if (startDate && endDate) {
@@ -99,7 +86,7 @@ const LeaveForm = () => {
     } else {
       setRequestedDays(0);
     }
-  }, [durationType, startDate, endDate, shiftStartTime, shiftEndTime]);
+  }, [durationType, startDate, endDate]);
 
   const hasAssignedLeaves = !!userData?.assignedLeaves?.length;
 
@@ -121,7 +108,7 @@ const LeaveForm = () => {
     }
     if (requestedDays > availableLeaves) {
       setValidationError(
-        `Requesting ${requestedDays} but only ${availableLeaves} available for ${LEAVE_TYPE_LABELS[selectedLeaveType]}.`
+        `Requesting ${requestedDays} day(s) but only ${availableLeaves} available for ${LEAVE_TYPE_LABELS[selectedLeaveType]}.`
       );
       return false;
     }
@@ -176,7 +163,6 @@ const LeaveForm = () => {
     );
   }
 
-  // --- Date picker (single or range) ---
   const dateLabel = (() => {
     if (!startDate) return 'Pick a date';
     if (durationType === 'MULTI_DAY') {
@@ -243,7 +229,7 @@ const LeaveForm = () => {
             {errors.leaveType && <p className="text-red-500 text-sm">{errors.leaveType.message}</p>}
           </div>
 
-          {/* Segmented Duration — stable 3-tab control */}
+          {/* Duration type selector */}
           <div className="space-y-2">
             <Label className="text-sm">Duration</Label>
             <div className="grid grid-cols-3 gap-1 rounded-md border bg-muted/50 p-1">
@@ -268,15 +254,15 @@ const LeaveForm = () => {
               ))}
             </div>
             <p className="text-[11px] text-muted-foreground">
-              {durationType === 'SHIFT'
-                ? 'Shift counts as a fraction of a day: 8h = 1 day.'
+              {durationType === 'HALF_DAY'
+                ? 'Counts as 0.5 day from your leave balance.'
                 : durationType === 'MULTI_DAY'
                   ? 'Both start and end dates are counted.'
                   : 'A single calendar day.'}
             </p>
           </div>
 
-          {/* Date (range or single) — stable slot, swaps picker mode in-place */}
+          {/* Date picker */}
           <div className="space-y-2">
             <Label className="text-sm">{durationType === 'MULTI_DAY' ? 'Date range' : 'Date'}</Label>
             <Popover>
@@ -347,29 +333,7 @@ const LeaveForm = () => {
             )}
           </div>
 
-          {/* Shift times — only when SHIFT; same top-margin so form doesn't jump */}
-          {durationType === 'SHIFT' && (
-            <div className="grid md:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="shiftStartTime" className="text-sm">Shift Start</Label>
-                <Input
-                  id="shiftStartTime"
-                  type="time"
-                  {...register('shiftStartTime', { required: durationType === 'SHIFT' })}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="shiftEndTime" className="text-sm">Shift End</Label>
-                <Input
-                  id="shiftEndTime"
-                  type="time"
-                  {...register('shiftEndTime', { required: durationType === 'SHIFT' })}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Live balance summary — single consolidated line */}
+          {/* Live balance summary */}
           {selectedLeaveType && (
             <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-900 flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>

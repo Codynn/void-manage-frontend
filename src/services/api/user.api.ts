@@ -79,6 +79,9 @@ export const useCreateUser = () => {
       department?: string;
       college?: string;
       batch?: string;
+      mentorUsername?: string;
+      startDate?: string;
+      duration?: number;
       designation?: string;
       displayOrder?: number;
       contractTemplate?: string | null;
@@ -172,6 +175,7 @@ export const useCreateIntern = () => {
   });
 };
 export const useAssignMentor = () => {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({
       internUsername,
@@ -185,6 +189,10 @@ export const useAssignMentor = () => {
         mentorUsername,
       });
       return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["users"] });
+      queryClient.invalidateQueries({ queryKey: ["user"] });
     },
   });
 };

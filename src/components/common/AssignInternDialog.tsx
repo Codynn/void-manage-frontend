@@ -22,7 +22,12 @@ interface AssignInternDialogProps {
   invalidateKey: string;
 }
 
-const AssignInternDialog = ({ entityId, entityName, field, invalidateKey }: AssignInternDialogProps) => {
+const AssignInternDialog = ({
+  entityId,
+  entityName,
+  field,
+  invalidateKey,
+}: AssignInternDialogProps) => {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [assigningId, setAssigningId] = useState<string | null>(null);
@@ -31,11 +36,15 @@ const AssignInternDialog = ({ entityId, entityName, field, invalidateKey }: Assi
   const queryClient = useQueryClient();
 
   const interns = useMemo(() => {
-    const all = (usersResponse?.items || []).filter((u: IUserData) => u.role === "INTERN");
+    const all = (usersResponse?.items || []).filter(
+      (u: IUserData) => u.role === "INTERN",
+    );
     if (!search) return all;
     const q = search.toLowerCase();
-    return all.filter((u: IUserData) =>
-      u.username.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+    return all.filter(
+      (u: IUserData) =>
+        u.username.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q),
     );
   }, [usersResponse, search]);
 
@@ -74,11 +83,12 @@ const AssignInternDialog = ({ entityId, entityName, field, invalidateKey }: Assi
           Assign Intern
         </Button>
       </SheetTrigger>
-      <SheetContent className="w-[400px] sm:w-[480px] flex flex-col">
+      <SheetContent className="w-[400px] sm:w-[480px] flex flex-col px-3">
         <SheetHeader>
           <SheetTitle>Assign Intern</SheetTitle>
           <SheetDescription>
-            Select an intern to assign to <span className="font-medium">{entityName}</span>
+            Select an intern to assign to{" "}
+            <span className="font-medium">{entityName}</span>
           </SheetDescription>
         </SheetHeader>
 
@@ -94,7 +104,9 @@ const AssignInternDialog = ({ entityId, entityName, field, invalidateKey }: Assi
 
         <div className="flex-1 overflow-y-auto mt-4 -mx-2 px-2 space-y-1">
           {interns.length === 0 ? (
-            <p className="text-center text-sm text-muted-foreground py-8">No interns found</p>
+            <p className="text-center text-sm text-muted-foreground py-8">
+              No interns found
+            </p>
           ) : (
             interns.map((intern: IUserData) => {
               const assigned = isCurrentlyAssigned(intern);
@@ -110,8 +122,12 @@ const AssignInternDialog = ({ entityId, entityName, field, invalidateKey }: Assi
                     {intern.username.slice(0, 2).toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium truncate">{intern.username}</p>
-                    <p className="text-xs text-muted-foreground truncate">{intern.email}</p>
+                    <p className="text-sm font-medium truncate">
+                      {intern.username}
+                    </p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {intern.email}
+                    </p>
                     {currentEntity && (
                       <Badge
                         variant={assigned ? "default" : "secondary"}

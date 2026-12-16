@@ -143,7 +143,7 @@ const UserViewPage = () => {
             <UserAssignedProjects userData={userData} />
 
             {/* Quick Links */}
-            <UserQuickLinks linksList={linksList} />
+            <UserQuickLinks linksList={linksList} userId={userData._id} />
 
             <UserAssignedLeaves userData={userData} />
           </div>

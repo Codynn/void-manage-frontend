@@ -56,8 +56,8 @@ const LinkSection = () => {
 
   return (
     <Card className="bg-card border-border">
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-        <div>
+      <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-4">
+        <div className="space-y-1">
           <CardTitle className="text-foreground">Quick Links</CardTitle>
           <CardDescription className="text-muted-foreground">
             Access admin tools and resources

@@ -153,9 +153,9 @@ const CreateLinkDialog = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" className="w-full">
-          <Settings className="mr-2" />
-          Manage Links
+        <Button variant="outline" size="sm">
+          <Settings className="h-4 w-4 mr-1.5" />
+          Manage
         </Button>
       </DialogTrigger>
       <DialogContent className="font-poppins sm:max-w-2xl">

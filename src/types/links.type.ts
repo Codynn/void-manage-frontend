@@ -5,6 +5,7 @@ export interface ILinkBase {
   url: string;
   visibleToInterns: boolean;
   assignedTo: string[];
+  priority?: number;
 }
 
 

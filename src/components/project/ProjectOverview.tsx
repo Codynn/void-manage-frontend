@@ -10,9 +10,12 @@ interface ProjectOverviewProps {
   getStatusColor: (status: string) => string;
 }
 
-export const ProjectOverview = ({ project, getStatusColor }: ProjectOverviewProps) => {
+export const ProjectOverview = ({
+  project,
+  getStatusColor,
+}: ProjectOverviewProps) => {
   const formatDate = (dateString: string | null | undefined) => {
-    if (!dateString || dateString.trim() === '') {
+    if (!dateString || dateString.trim() === "") {
       return "No date";
     }
     try {
@@ -33,11 +36,9 @@ export const ProjectOverview = ({ project, getStatusColor }: ProjectOverviewProp
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <Badge className={getStatusColor(project.status)}>
-                {project.status.replace('_', ' ')}
+                {project.status.replace("_", " ")}
               </Badge>
-              <Badge variant="outline">
-                {project.type}
-              </Badge>
+              <Badge variant="outline">{project.type}</Badge>
             </div>
             <h2 className="text-2xl font-bold">{project.name}</h2>
           </div>
@@ -56,11 +57,13 @@ export const ProjectOverview = ({ project, getStatusColor }: ProjectOverviewProp
             <h3 className="font-semibold mb-2">Description</h3>
             <p className="text-muted-foreground">{project.description}</p>
           </div>
-
-          {/* Progress */}*\          <div className="space-y-2">
+          {/* Progress */}
+          <div className="space-y-2">
             <div className="flex justify-between items-center">
               <h3 className="font-semibold">Progress</h3>
-              <span className="text-sm text-muted-foreground">{project.progress?.toFixed(2)}%</span>
+              <span className="text-sm text-muted-foreground">
+                {project.progress?.toFixed(2)}%
+              </span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-3 dark:bg-gray-700">
               <div
@@ -69,25 +72,27 @@ export const ProjectOverview = ({ project, getStatusColor }: ProjectOverviewProp
               />
             </div>
           </div>
-
           {/* Timeline */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4 text-muted-foreground" />
               <div>
                 <p className="text-sm font-medium">Start Date</p>
-                <p className="text-sm text-muted-foreground">{formatDate(project.timeline.start)}</p>
+                <p className="text-sm text-muted-foreground">
+                  {formatDate(project.timeline.start)}
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4 text-muted-foreground" />
               <div>
                 <p className="text-sm font-medium">End Date</p>
-                <p className="text-sm text-muted-foreground">{formatDate(project.timeline.end)}</p>
+                <p className="text-sm text-muted-foreground">
+                  {formatDate(project.timeline.end)}
+                </p>
               </div>
             </div>
           </div>
-
           {/* Technologies */}
           <div>
             <div className="flex items-center gap-2 mb-2">

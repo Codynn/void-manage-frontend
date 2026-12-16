@@ -7,52 +7,15 @@ import {
   CardTitle,
 } from "../ui/card";
 import type { ILinkBase } from "@/types/links.type";
-import {
-  AlignVerticalJustifyCenter,
-  File,
-  Github,
-  Link2,
-  Linkedin,
-  Trello,
-  User,
-} from "lucide-react";
-import LinkDialog from "./LinkDialog";
+import { Link2 } from "lucide-react";
 import CreateLinkDialog from "./CreateLinkDialog";
-
-const iconPack: {
-  [key: string]: React.ComponentType<any>;
-} = {
-  LINKEDIN: Linkedin,
-  GITHUB: Github,
-  PORTFOLIO: User,
-  DOCUMENT: File,
-  TRELLO: Trello,
-  OTHER: AlignVerticalJustifyCenter,
-};
+import QuickLinksList from "./QuickLinksList";
 
 const LinkSection = () => {
   const { data: quickLinksData } = useGetLinks();
 
-  const quickLinksMap =
-    quickLinksData?.items?.reduce(
-      (acc: Record<string, any>, link: ILinkBase) => {
-        if (!acc[link.category]) {
-          const Icon = iconPack[link.category] || AlignVerticalJustifyCenter;
-
-          acc[link.category] = {
-            name: link.category,
-            icon: Icon,
-            links: [],
-          };
-        }
-
-        acc[link.category].links.push(link);
-        return acc;
-      },
-      {}
-    ) ?? {};
-
-  const hasLinks = Object.keys(quickLinksMap).length > 0;
+  const links: ILinkBase[] = quickLinksData?.items ?? [];
+  const hasLinks = links.length > 0;
 
   return (
     <Card className="bg-card border-border">
@@ -60,7 +23,7 @@ const LinkSection = () => {
         <div className="space-y-1">
           <CardTitle className="text-foreground">Quick Links</CardTitle>
           <CardDescription className="text-muted-foreground">
-            Access admin tools and resources
+            Drag to reorder • click to open
           </CardDescription>
         </div>
         <CreateLinkDialog />
@@ -68,11 +31,7 @@ const LinkSection = () => {
 
       <CardContent>
         {hasLinks ? (
-          <div className="grid grid-cols-2 gap-3">
-            {Object.values(quickLinksMap).map((linkGroup: any) => (
-              <LinkDialog key={linkGroup.name} linkGroup={linkGroup} />
-            ))}
-          </div>
+          <QuickLinksList links={links} reorderable />
         ) : (
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <Link2 className="h-10 w-10 text-muted-foreground mb-3" />

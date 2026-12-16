@@ -7,47 +7,20 @@ import {
   CardTitle,
 } from "../ui/card";
 import type { ILinkBase } from "@/types/links.type";
-import {
-  AlignVerticalJustifyCenter,
-  File,
-  Github,
-  Link2,
-  Linkedin,
-  Trello,
-  User,
-} from "lucide-react";
-import LinkDialog from "./LinkDialog";
-
-const iconPack: {
-  [key: string]: React.ComponentType<any>;
-} = {
-  LINKEDIN: Linkedin,
-  GITHUB: Github,
-  PORTFOLIO: User,
-  DOCUMENT: File,
-  TRELLO: Trello,
-  OTHER: AlignVerticalJustifyCenter,
-};
+import { Link2 } from "lucide-react";
+import QuickLinksList from "./QuickLinksList";
 
 const InternLinkSection = () => {
   const { data: quickLinksData } = useGetVisibleLinks();
 
-  const quickLinksMap = quickLinksData?.items ? Object.entries(quickLinksData.items).reduce(
-    (acc: Record<string, any>, [category, links]) => {
-      const Icon = iconPack[category] || AlignVerticalJustifyCenter;
+  // Backend returns items grouped by category; flatten and sort by priority.
+  const links: ILinkBase[] = quickLinksData?.items
+    ? (Object.values(quickLinksData.items).flat() as ILinkBase[]).sort(
+        (a, b) => (a.priority ?? 0) - (b.priority ?? 0)
+      )
+    : [];
 
-      acc[category] = {
-        name: category,
-        icon: Icon,
-        links: links as ILinkBase[],
-      };
-
-      return acc;
-    },
-    {} as Record<string, any>
-  ) : {};
-
-  const hasLinks = Object.keys(quickLinksMap).length > 0;
+  const hasLinks = links.length > 0;
 
   return (
     <Card className="bg-card border-border">
@@ -60,11 +33,7 @@ const InternLinkSection = () => {
 
       <CardContent>
         {hasLinks ? (
-          <div className="grid grid-cols-2 gap-3">
-            {Object.values(quickLinksMap).map((linkGroup: any) => (
-              <LinkDialog key={linkGroup.name} linkGroup={linkGroup} />
-            ))}
-          </div>
+          <QuickLinksList links={links} />
         ) : (
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <Link2 className="h-10 w-10 text-muted-foreground mb-3" />
@@ -77,6 +46,6 @@ const InternLinkSection = () => {
       </CardContent>
     </Card>
   );
-}
+};
 
-export default InternLinkSection
+export default InternLinkSection;

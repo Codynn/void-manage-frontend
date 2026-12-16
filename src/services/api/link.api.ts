@@ -103,6 +103,24 @@ export const useDeleteLink = () => {
 };
 
 
+// Persist a new ordering by writing each link's priority (index).
+export const useReorderLinks = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (orderedIds: string[]) => {
+      await Promise.all(
+        orderedIds.map((id, index) => API.put(`/links/${id}`, { priority: index }))
+      );
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["links"] });
+      queryClient.invalidateQueries({ queryKey: ["visible-links"] });
+      queryClient.invalidateQueries({ queryKey: ["my-links"] });
+    },
+    onError: () => toast.error("Failed to reorder links"),
+  });
+};
+
 export const useGetLinksByInternId = (internId: string) => {
   return useQuery({
     queryKey: ["links", "intern", internId],

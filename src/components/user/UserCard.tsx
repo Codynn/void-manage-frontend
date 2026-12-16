@@ -173,18 +173,20 @@ const UserCard = ({ user, showDeleteOption: _showDeleteOption = false }: UserCar
                 <Eye className="mr-1 h-3 w-3" />
                 View
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setDeleteDialogOpen(true);
-                }}
-                className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
-              >
-                <Archive className="h-3.5 w-3.5" />
-              </Button>
+              {userData?.role === "ADMIN" && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setDeleteDialogOpen(true);
+                  }}
+                  className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                >
+                  <Archive className="h-3.5 w-3.5" />
+                </Button>
+              )}
             </div>
           </CardContent>
         </Card>

@@ -9,6 +9,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -16,6 +17,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowLeft, ListTodo } from "lucide-react";
 import toast from "react-hot-toast";
 
 const AssignTaskPage = () => {
@@ -56,7 +59,11 @@ const AssignTaskPage = () => {
         { ...taskData, internId: assigneeId },
         {
           onSuccess: () => {
-            navigate(-1);
+            toast.success("Task assigned successfully");
+            setName("");
+            setDescription("");
+            setAssigneeId("");
+            setDueDate("");
           },
         }
       );
@@ -65,7 +72,11 @@ const AssignTaskPage = () => {
         { ...taskData, mentorId: assigneeId },
         {
           onSuccess: () => {
-            navigate(-1);
+            toast.success("Task assigned successfully");
+            setName("");
+            setDescription("");
+            setAssigneeId("");
+            setDueDate("");
           },
         }
       );
@@ -73,96 +84,119 @@ const AssignTaskPage = () => {
   };
 
   return (
-    <div className="max-w-lg space-y-6 p-6">
-      <h1 className="text-2xl font-bold">Assign Task</h1>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="space-y-6 p-6">
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="h-8 w-8 p-0">
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
         <div>
-          <label className="mb-1 block text-sm font-medium">Assign to *</label>
-          <Select
-            value={assignType}
-            onValueChange={(value: "intern" | "mentor") => {
-              setAssignType(value);
-              setAssigneeId("");
-            }}
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="intern">Intern</SelectItem>
-              <SelectItem value="mentor">Mentor</SelectItem>
-            </SelectContent>
-          </Select>
+          <h1 className="text-2xl font-bold">Assign Task</h1>
+          <p className="text-sm text-muted-foreground">Assign a task to an individual intern or mentor</p>
         </div>
+      </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium">
-            Select {assignType === "intern" ? "Intern" : "Mentor"} *
-          </label>
-          <Select value={assigneeId} onValueChange={setAssigneeId} disabled={isLoadingAssignees}>
-            <SelectTrigger>
-              <SelectValue placeholder={`Select ${assignType}`} />
-            </SelectTrigger>
-            <SelectContent>
-              {assignees.length === 0 ? (
-                <div className="p-2 text-sm text-gray-500">No {assignType}s available</div>
-              ) : (
-                assignees.map((person: any) => (
-                  <SelectItem key={person._id} value={person._id}>
-                    {person.username} ({person.email})
-                  </SelectItem>
-                ))
-              )}
-            </SelectContent>
-          </Select>
-        </div>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <ListTodo className="h-5 w-5" />
+            Task Details
+          </CardTitle>
+          <CardDescription>Fill in the task details and select who to assign it to</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Assign to role</Label>
+                <Select
+                  value={assignType}
+                  onValueChange={(value: "intern" | "mentor") => {
+                    setAssignType(value);
+                    setAssigneeId("");
+                  }}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="intern">Intern</SelectItem>
+                    <SelectItem value="mentor">Mentor</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium">Task Name *</label>
-          <Input
-            value={name}
-            onChange={e => setName(e.target.value)}
-            placeholder="Enter task name"
-          />
-        </div>
+              <div className="space-y-2">
+                <Label>Select {assignType === "intern" ? "Intern" : "Mentor"} *</Label>
+                <Select value={assigneeId} onValueChange={setAssigneeId} disabled={isLoadingAssignees}>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder={`Select ${assignType}`} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {assignees.length === 0 ? (
+                      <div className="p-2 text-sm text-muted-foreground">No {assignType}s available</div>
+                    ) : (
+                      assignees.map((person: any) => (
+                        <SelectItem key={person._id} value={person._id}>
+                          {person.username} ({person.email})
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium">Description</label>
-          <Textarea
-            value={description}
-            onChange={e => setDescription(e.target.value)}
-            placeholder="Optional task description"
-            rows={3}
-          />
-        </div>
+            <div className="space-y-2">
+              <Label>Task Name *</Label>
+              <Input
+                value={name}
+                onChange={e => setName(e.target.value)}
+                placeholder="Enter task name"
+                className="w-full"
+              />
+            </div>
 
-        <div>
-          <label className="mb-1 block text-sm font-medium">Due Date</label>
-          <Input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} />
-        </div>
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Textarea
+                value={description}
+                onChange={e => setDescription(e.target.value)}
+                placeholder="Optional task description"
+                rows={3}
+                className="w-full"
+              />
+            </div>
 
-        <div className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={mandatory}
-            onChange={e => setMandatory(e.target.checked)}
-            id="mandatory"
-          />
-          <label htmlFor="mandatory" className="text-sm">
-            Mandatory
-          </label>
-        </div>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Due Date</Label>
+                <Input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} className="w-full" />
+              </div>
 
-        <div className="flex justify-end gap-4">
-          <Button variant="outline" onClick={() => navigate(-1)}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={assignToIntern.isPending || assignToMentor.isPending}>
-            {assignToIntern.isPending || assignToMentor.isPending ? "Assigning..." : "Assign Task"}
-          </Button>
-        </div>
-      </form>
+              <div className="flex items-end pb-2">
+                <label className="flex cursor-pointer items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={mandatory}
+                    onChange={e => setMandatory(e.target.checked)}
+                    className="h-4 w-4 rounded border-gray-300"
+                  />
+                  Mandatory task
+                </label>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <Button variant="outline" type="button" onClick={() => navigate(-1)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={assignToIntern.isPending || assignToMentor.isPending}>
+                {assignToIntern.isPending || assignToMentor.isPending ? "Assigning..." : "Assign Task"}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 };

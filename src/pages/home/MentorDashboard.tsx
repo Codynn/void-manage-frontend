@@ -8,12 +8,15 @@ import YourInternSection from "@/components/home/YourInternSection";
 import LinkSection from "@/components/home/LinkSection";
 
 import OnboardingProgressWidget from "@/components/home/OnboardingProgressWidget";
+import { UserDailyChecklist } from "@/components/user";
 
 const MentorDashboard = () => {
   return (
     <div className="space-y-6 p-6">
       <Header />
       <DataView />
+
+      <UserDailyChecklist />
 
       <OnboardingProgressWidget />
 

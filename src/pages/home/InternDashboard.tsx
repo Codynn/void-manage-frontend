@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import InternLinkSection from "@/components/home/InternLinkSection";
 import OnboardingProgressWidget from "@/components/home/OnboardingProgressWidget";
+import { UserDailyChecklist } from "@/components/user";
 import { useUserDashboard } from "@/services/api/dashboard.api";
 import { useGetUserData } from "@/services/api/user.api";
 import WelcomeModal from "../../components/home/WelcomeModal";
@@ -35,6 +36,8 @@ useEffect(() => {
     <div className="p-6 space-y-6">
       <Header />
       <DataView />
+
+      <UserDailyChecklist />
 
       <OnboardingProgressWidget />
 

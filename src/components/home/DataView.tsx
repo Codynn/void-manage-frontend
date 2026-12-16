@@ -83,19 +83,16 @@ const DataView = () => {
             title: "Assigned Interns",
             value: dashboardData?.totalInterns   || 0,
             description: "numbers of interns assigned",
-            link: "/mentor/dashboard",
           },
           {
             title: "Average Progress",
             value: dashboardData?.averageProgress || 0,
             description: "Average progress of interns",
-            link: "/mentor/dashboard",
           },
           {
             title: "Active Sessions",
             value: dashboardData?.activeSessions || 0,
             description: "Active mentoring sessions",
-            link: "/mentor/dashboard",
           },
           {
             title: "Pending Reviews",

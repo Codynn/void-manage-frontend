@@ -390,6 +390,10 @@ const router = createBrowserRouter([
             element: <AdminViewProject />,
           },
           {
+            path: "milestones",
+            element: <InternMileStone />,
+          },
+          {
             path: "individual-assignment",
             element: <MentorIndividualAssignment />,
           },

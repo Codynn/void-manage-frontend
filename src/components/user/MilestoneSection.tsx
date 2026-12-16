@@ -215,16 +215,20 @@ const MilestoneSection = ({ userData }: { userData: IUserData }) => {
 
         {/* Milestones List */}
         <div className="space-y-4">
-          {milestones.map((milestone) => (
-            <MilestoneCard
-              key={milestone.id}
-              milestone={milestone}
-              onCheckpointChange={handleLocalCheckpointChange}
-              onSaveProgress={handleSaveProgress}
-              isSaving={isPhaseIdSaving(milestone.id)}
-              hasUnsavedChanges={hasUnsavedChanges(milestone.id, milestone.checkpoints.length)}
-            />
-          ))}
+          {(() => {
+            const currentPhaseId = milestones.find((m) => m.completionRate < 100)?.id || milestones[0]?.id;
+            return milestones.map((milestone) => (
+              <MilestoneCard
+                key={milestone.id}
+                milestone={milestone}
+                defaultOpen={milestone.id === currentPhaseId}
+                onCheckpointChange={handleLocalCheckpointChange}
+                onSaveProgress={handleSaveProgress}
+                isSaving={isPhaseIdSaving(milestone.id)}
+                hasUnsavedChanges={hasUnsavedChanges(milestone.id, milestone.checkpoints.length)}
+              />
+            ));
+          })()}
         </div>
       </CardContent>
     </Card>

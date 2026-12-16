@@ -103,14 +103,14 @@ const UserViewPage = () => {
             {/* Stats Overview */}
             <UserStatsCards userData={userData} />
 
+            {/* Daily Checklist */}
+            <UserDailyChecklist userId={userData._id} />
+
             {/* Progress Details */}
             <UserProgressOverview userData={userData} />
 
             {/* Milestone Section */}
             <MilestoneSection userData={userData} />
-
-            {/* Daily Checklist */}
-            <UserDailyChecklist userId={userData._id} />
 
             {/* Welcome Photos */}
             <UserWelcomePhotos userData={userData} currentUserRole={currentUserRole} />

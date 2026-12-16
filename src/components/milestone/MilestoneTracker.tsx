@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
   CheckCircle,
+  ChevronDown,
   Clock,
   Star,
   Target,
@@ -15,6 +16,7 @@ import {
   User,
   CalendarDays,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { IUserPhase, ICheckpoint } from "@/types/milestone.type";
 import { useUpdatePhase } from "@/services/api/milestone.api";
 import {
@@ -166,6 +168,18 @@ export function MilestoneTracker({ phases, isLoading, onUpdate }: MilestoneTrack
 
   const currentPhase = phases?.find(phase => !phase.isCompleted) || phases?.[0];
   const completedPhases = phases?.filter(phase => phase.isCompleted).length || 0;
+
+  const [openPhases, setOpenPhases] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (currentPhase) {
+      setOpenPhases({ [currentPhase._id]: true });
+    }
+  }, [currentPhase?._id]);
+
+  const togglePhase = (phaseId: string) => {
+    setOpenPhases(prev => ({ ...prev, [phaseId]: !prev[phaseId] }));
+  };
 
   if (isLoading || checklistLoading) {
     return <div className="flex items-center justify-center">Loading...</div>;
@@ -344,10 +358,23 @@ export function MilestoneTracker({ phases, isLoading, onUpdate }: MilestoneTrack
                 ? (completedCount / currentCheckpoints.length) * 100
                 : 0;
 
+            const isPhaseOpen = !!openPhases[phase._id];
+
             return (
               <Card key={phase._id} className="border-border bg-card">
-                <CardHeader className="space-y-2">
-                  <CardTitle className="text-foreground">{phase.name}</CardTitle>
+                <CardHeader
+                  className="cursor-pointer select-none space-y-2"
+                  onClick={() => togglePhase(phase._id)}
+                >
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="text-foreground">{phase.name}</CardTitle>
+                    <ChevronDown
+                      className={cn(
+                        "h-4 w-4 text-muted-foreground transition-transform",
+                        isPhaseOpen && "rotate-180"
+                      )}
+                    />
+                  </div>
                   <div className="flex items-center gap-3">
                     <Badge className={`${getStatusColor(phaseStatus)} text-white`}>
                       <StatusIcon className="mr-1 h-3 w-3" />{" "}
@@ -357,43 +384,43 @@ export function MilestoneTracker({ phases, isLoading, onUpdate }: MilestoneTrack
                       Phase {phase.order} • {completedCount}/{currentCheckpoints.length} completed
                     </CardDescription>
                   </div>
+                  <Progress value={phaseProgress} className="h-2" />
                 </CardHeader>
-                <CardContent>
-                  <div className="mb-4">
-                    <Progress value={phaseProgress} className="h-2" />
-                  </div>
-                  <div className="grid gap-2 px-1">
-                    {currentCheckpoints.map((cp, index) => (
-                      <div
-                        key={cp._id || index}
-                        className="flex cursor-pointer items-center gap-3 rounded bg-muted p-2 hover:bg-muted/80"
-                        onClick={() =>
-                          handleCheckpointChange(phase._id, index, cp.status !== "completed")
-                        }
-                      >
-                        {cp.status === "completed" ? (
-                          <CheckCircle className="h-4 w-4 text-green-500" />
-                        ) : (
-                          <Clock className="h-4 w-4 text-muted-foreground" />
-                        )}
-                        <span
-                          className={`${cp.status === "completed" ? "text-green-600 line-through" : "text-foreground"}`}
+                {isPhaseOpen && (
+                  <CardContent>
+                    <div className="grid gap-2 px-1">
+                      {currentCheckpoints.map((cp, index) => (
+                        <div
+                          key={cp._id || index}
+                          className="flex cursor-pointer items-center gap-3 rounded bg-muted p-2 hover:bg-muted/80"
+                          onClick={() =>
+                            handleCheckpointChange(phase._id, index, cp.status !== "completed")
+                          }
                         >
-                          {cp.title}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleUpdatePhase(phase)}
-                    disabled={updatePhaseMutation.isPending}
-                    className="mt-4"
-                  >
-                    {updatePhaseMutation.isPending ? "Saving..." : "Save Changes"}
-                  </Button>
-                </CardContent>
+                          {cp.status === "completed" ? (
+                            <CheckCircle className="h-4 w-4 text-green-500" />
+                          ) : (
+                            <Clock className="h-4 w-4 text-muted-foreground" />
+                          )}
+                          <span
+                            className={`${cp.status === "completed" ? "text-green-600 line-through" : "text-foreground"}`}
+                          >
+                            {cp.title}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleUpdatePhase(phase)}
+                      disabled={updatePhaseMutation.isPending}
+                      className="mt-4"
+                    >
+                      {updatePhaseMutation.isPending ? "Saving..." : "Save Changes"}
+                    </Button>
+                  </CardContent>
+                )}
               </Card>
             );
           })}

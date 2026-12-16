@@ -23,14 +23,16 @@ interface TaskSectionProps {
   assignedUsers: IUserData[];
   onStatusChange: (taskId: string, newStatus: string) => void;
   getStatusColor: (status: string) => string;
+  canManage?: boolean;
 }
 
-export const TaskSection = ({ 
-  projectId, 
-  tasks, 
-  assignedUsers, 
-  onStatusChange, 
+export const TaskSection = ({
+  projectId,
+  tasks,
+  assignedUsers,
+  onStatusChange,
   getStatusColor,
+  canManage = true,
 }: TaskSectionProps) => {
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<ITaskBase | null>(null);
@@ -88,10 +90,12 @@ export const TaskSection = ({
               <TrendingUp className="h-5 w-5" />
               <h3 className="text-lg font-semibold">Tasks ({tasks.length})</h3>
             </div>
-            <Button onClick={handleAddTask}>
-              <Plus className="h-4 w-4 mr-2" />
-              Add Task
-            </Button>
+            {canManage && (
+              <Button onClick={handleAddTask}>
+                <Plus className="h-4 w-4 mr-2" />
+                Add Task
+              </Button>
+            )}
           </div>
 
           <TaskList
@@ -100,6 +104,7 @@ export const TaskSection = ({
             getStatusColor={getStatusColor}
             onEditTask={handleEditTask}
             onDeleteTask={handleDeleteTask}
+            canManage={canManage}
           />
         </div>
       </Card>

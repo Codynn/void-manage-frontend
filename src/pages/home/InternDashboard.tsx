@@ -13,15 +13,19 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import InternLinkSection from "@/components/home/InternLinkSection";
+import MyProjectsCard from "@/components/home/MyProjectsCard";
 import OnboardingProgressWidget from "@/components/home/OnboardingProgressWidget";
 import { UserDailyChecklist } from "@/components/user";
 import { useUserDashboard } from "@/services/api/dashboard.api";
+import { useGetMyAssignedProject } from "@/services/api/project.api";
 import { useGetUserData } from "@/services/api/user.api";
 import WelcomeModal from "../../components/home/WelcomeModal";
 
 const InternDashboard = () => {
   const { data } = useUserDashboard();
   const { data: userData } = useGetUserData();
+  const { data: projectsData } = useGetMyAssignedProject();
+  const myProjects = projectsData?.data?.projects || [];
   const [showModal, setShowModal] = useState(false);
   const mentors = (userData?.mentors || []).filter((m: any) => typeof m === "object" && m?.username);
 
@@ -38,6 +42,8 @@ useEffect(() => {
       <DataView />
 
       <UserDailyChecklist />
+
+      <MyProjectsCard projects={myProjects} rolePath="intern" />
 
       <OnboardingProgressWidget />
 

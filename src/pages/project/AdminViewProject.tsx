@@ -3,6 +3,7 @@ import {
   useGetProjectById,
   useChangeTaskStatus,
 } from "@/services/api/project.api";
+import { useGetUserData } from "@/services/api/user.api";
 import { ProjectHeader } from "@/components/project/ProjectHeader";
 import { ProjectOverview } from "@/components/project/ProjectOverview";
 import { TeamMembers } from "@/components/project/TeamMembers";
@@ -22,9 +23,11 @@ const AdminViewProject = () => {
 
   const { data: projectData, isLoading: projectLoading } =
     useGetProjectById(projectId);
+  const { data: currentUser } = useGetUserData();
   const changeTaskStatusMutation = useChangeTaskStatus();
 
   const project = projectData?.project;
+  const canManage = currentUser?.role === "ADMIN" || currentUser?.role === "MENTOR";
 
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
@@ -110,6 +113,7 @@ const AdminViewProject = () => {
             assignedUsers={project.assignedUsers || []}
             onStatusChange={handleStatusChange}
             getStatusColor={getStatusColor}
+            canManage={canManage}
           />
         </div>
 

@@ -6,17 +6,25 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import YourInternSection from "@/components/home/YourInternSection";
 import LinkSection from "@/components/home/LinkSection";
+import MyProjectsCard from "@/components/home/MyProjectsCard";
 
 import OnboardingProgressWidget from "@/components/home/OnboardingProgressWidget";
 import { UserDailyChecklist } from "@/components/user";
+import { useGetMentorProjects } from "@/services/api/project.api";
+import { useGetUserData } from "@/services/api/user.api";
 
 const MentorDashboard = () => {
+  const { data: userData } = useGetUserData();
+  const { data: mentorProjects = [] } = useGetMentorProjects(userData?._id);
+
   return (
     <div className="space-y-6 p-6">
       <Header />
       <DataView />
 
       <UserDailyChecklist />
+
+      <MyProjectsCard projects={mentorProjects} rolePath="mentor" />
 
       <OnboardingProgressWidget />
 

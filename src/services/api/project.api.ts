@@ -161,3 +161,14 @@ export const useGetMyAssignedProject = () => {
     },
   });
 };
+
+export const useGetMentorProjects = (mentorId?: string) => {
+  return useQuery({
+    queryKey: ["mentorProjects", mentorId],
+    queryFn: async () => {
+      const response = await API.get("/projects", { params: { mentor: mentorId } });
+      return response.data?.data?.projects || [];
+    },
+    enabled: !!mentorId,
+  });
+};

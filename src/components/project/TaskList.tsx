@@ -11,9 +11,10 @@ interface TaskListProps {
   getStatusColor: (status: string) => string;
   onEditTask: (task: any) => void;
   onDeleteTask: (taskId: string) => void;
+  canManage?: boolean;
 }
 
-export const TaskList = ({ tasks, onStatusChange, getStatusColor, onEditTask, onDeleteTask }: TaskListProps) => {
+export const TaskList = ({ tasks, onStatusChange, getStatusColor, onEditTask, onDeleteTask, canManage = true }: TaskListProps) => {
   const getStatusIcon = (status: string) => {
     switch (status.toLowerCase()) {
       case "completed":
@@ -95,37 +96,41 @@ export const TaskList = ({ tasks, onStatusChange, getStatusColor, onEditTask, on
               </div>
             </div>
             
-            <div className="flex items-center gap-2">
-              <Select
-                value={task.status}
-                onValueChange={(value) => onStatusChange(task._id, value)}
-              >
-                <SelectTrigger className="w-32">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="pending">Pending</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                </SelectContent>
-              </Select>
-              
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={() => onEditTask(task)}
-              >
-                <Edit className="h-3 w-3" />
-              </Button>
+            {canManage && (
+              <div className="flex items-center gap-2">
+                <Select
+                  value={task.status}
+                  onValueChange={(value) => onStatusChange(task._id, value)}
+                >
+                  <SelectTrigger className="w-32">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="in_progress">In Progress</SelectItem>
+                    <SelectItem value="completed">Completed</SelectItem>
+                    <SelectItem value="blocked">Blocked</SelectItem>
+                  </SelectContent>
+                </Select>
 
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={() => onDeleteTask(task._id)}
-                className="text-destructive hover:text-destructive"
-              >
-                <Trash2 className="h-3 w-3" />
-              </Button>
-            </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onEditTask(task)}
+                >
+                  <Edit className="h-3 w-3" />
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onDeleteTask(task._id)}
+                  className="text-destructive hover:text-destructive"
+                >
+                  <Trash2 className="h-3 w-3" />
+                </Button>
+              </div>
+            )}
           </div>
         </Card>
       ))}

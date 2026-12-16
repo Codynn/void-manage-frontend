@@ -352,6 +352,10 @@ const router = createBrowserRouter([
             element: <InternMileStone />,
           },
           {
+            path: "project/:projectId",
+            element: <AdminViewProject />,
+          },
+          {
             path: "spaces",
             element: <SpaceCalendarPage />,
           },

@@ -25,6 +25,9 @@ export const useLogin = () => {
         case "INTERN":
           navigate("/intern/dashboard");
           break;
+        case "COLLEGE_REP":
+          navigate("/college/dashboard");
+          break;
         default:
           navigate("/");
       }

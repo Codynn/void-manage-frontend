@@ -58,6 +58,8 @@ import SpaceAnalyticsPage from "./pages/analytics/SpaceAnalyticsPage.tsx";
 import MarksAnalyticsPage from "./pages/analytics/MarksAnalyticsPage.tsx";
 import InternAnalyticsPage from "./pages/analytics/InternAnalyticsPage.tsx";
 import AdminsPage from "./pages/admin/AdminsPage.tsx";
+import CollegeRepDashboard from "./pages/home/CollegeRepDashboard.tsx";
+import CollegeRepStudentDetail from "./pages/college/CollegeRepStudentDetail.tsx";
 
 const router = createBrowserRouter([
   {
@@ -408,6 +410,20 @@ const router = createBrowserRouter([
           {
             path: "spaces",
             element: <SpaceCalendarPage />,
+          },
+        ],
+      },
+      {
+        path: "college",
+        element: <DashboardLayout allowedRoles={["COLLEGE_REP"]} />,
+        children: [
+          {
+            path: "dashboard",
+            element: <CollegeRepDashboard />,
+          },
+          {
+            path: "student/:id",
+            element: <CollegeRepStudentDetail />,
           },
         ],
       },

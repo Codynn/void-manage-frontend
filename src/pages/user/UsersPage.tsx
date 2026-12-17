@@ -69,7 +69,7 @@ const UsersPage = () => {
 
   const filteredUsers = useMemo(
     () => ({
-      all: searchFiltered.filter((user: IUserData) => user.role !== "ADMIN"),
+      all: searchFiltered.filter((user: IUserData) => user.role !== "ADMIN" && user.role !== "COLLEGE_REP"),
       mentors: searchFiltered.filter((user: IUserData) => user.role === "MENTOR"),
       interns: searchFiltered.filter((user: IUserData) => user.role === "INTERN"),
     }),

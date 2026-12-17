@@ -1,4 +1,4 @@
-export type SystemRole = "ADMIN" | "MENTOR" | "INTERN";
+export type SystemRole = "ADMIN" | "MENTOR" | "INTERN" | "COLLEGE_REP";
 
 export interface IRoleTemplate {
   role: SystemRole;

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import TitleHeader from "@/components/layout/TitleHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
@@ -11,9 +11,8 @@ import {
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Plus, Layers, ChevronRight, Pencil, Users } from "lucide-react";
-import ConfirmDeleteDialog from "@/components/common/ConfirmDeleteDialog";
-import { useGetBatches, useCreateBatch, useUpdateBatch, useDeleteBatch } from "@/services/api/batch.api";
+import { Plus, Layers, Users, Calendar } from "lucide-react";
+import { useGetBatches, useCreateBatch, useUpdateBatch } from "@/services/api/batch.api";
 import { useGetColleges } from "@/services/api/college.api";
 import type { IBatch, IBatchFormData } from "@/types/batch.type";
 import toast from "react-hot-toast";
@@ -28,7 +27,6 @@ const BatchesPage = () => {
   const { data: colleges } = useGetColleges();
   const { mutate: createBatch, isPending: isCreating } = useCreateBatch();
   const { mutate: updateBatch, isPending: isUpdating } = useUpdateBatch();
-  const { mutate: deleteBatch } = useDeleteBatch();
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<IBatch | null>(null);
@@ -38,20 +36,6 @@ const BatchesPage = () => {
     setForm((prev) => ({ ...prev, [field]: value }));
 
   const openCreate = () => { setEditing(null); setForm(emptyForm); setDialogOpen(true); };
-
-  const openEdit = (batch: IBatch, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setEditing(batch);
-    const collegeId = typeof batch.college === "object" ? batch.college?._id : batch.college;
-    setForm({
-      name: batch.name,
-      college: collegeId || "",
-      startDate: batch.startDate ? batch.startDate.slice(0, 10) : "",
-      endDate: batch.endDate ? batch.endDate.slice(0, 10) : "",
-      status: batch.status,
-    });
-    setDialogOpen(true);
-  };
 
   const handleSubmit = () => {
     if (!form.name.trim()) return;
@@ -63,7 +47,7 @@ const BatchesPage = () => {
     }
   };
 
-  const statusColor = (s: string) => s === "active" ? "default" : s === "completed" ? "secondary" : "outline";
+  const statusColor = (s: string) => s === "active" ? "default" as const : s === "completed" ? "secondary" as const : "outline" as const;
 
   const collegeName = (batch: IBatch) => {
     if (!batch.college) return null;
@@ -82,50 +66,48 @@ const BatchesPage = () => {
           <Layers className="h-10 w-10 mx-auto mb-3" />
           No batches yet. Create a batch to group interns by intake.
           <div className="mt-3">
-            <Button variant="outline" size="sm" onClick={openCreate}>
-              <Plus className="h-4 w-4 mr-1" />Create Batch
-            </Button>
+            <Button variant="outline" size="sm" onClick={openCreate}><Plus className="h-4 w-4 mr-1" />Create Batch</Button>
           </div>
         </Card>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {(batches || []).map((batch) => (
-          <Card key={batch._id} className="p-5 cursor-pointer hover:shadow-md transition-shadow"
-            onClick={() => navigate(`/admin/batches/${batch._id}`)}>
-            <CardContent className="p-0 space-y-3">
+          <Card
+            key={batch._id}
+            className="group relative cursor-pointer overflow-hidden transition-all hover:shadow-lg hover:-translate-y-0.5"
+            onClick={() => navigate(`/admin/batches/${batch._id}`)}
+          >
+            <div className="absolute inset-x-0 top-0 h-1 bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
+            <div className="p-5 space-y-4">
               <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2">
-                  <Layers className="h-4 w-4 text-primary" />
-                  <h3 className="font-semibold">{batch.name}</h3>
-                </div>
-                <Badge variant={statusColor(batch.status)}>{batch.status}</Badge>
-              </div>
-              {collegeName(batch) && (
-                <p className="text-sm text-muted-foreground">{collegeName(batch)}</p>
-              )}
-              <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{batch.activeInterns || 0} interns</span>
-              </div>
-              {(batch.startDate || batch.endDate) && (
-                <p className="text-xs text-muted-foreground">
-                  {batch.startDate ? new Date(batch.startDate).toLocaleDateString() : "—"} → {batch.endDate ? new Date(batch.endDate).toLocaleDateString() : "—"}
-                </p>
-              )}
-              <div className="flex items-center justify-between pt-2 border-t">
-                <div className="flex gap-1">
-                  <Button variant="ghost" size="icon" onClick={(e) => openEdit(batch, e)}><Pencil className="h-3.5 w-3.5" /></Button>
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <ConfirmDeleteDialog
-                      title={`Delete "${batch.name}"?`}
-                      description="This batch will be permanently removed. Interns linked to this batch must be reassigned first."
-                      onConfirm={() => deleteBatch(batch._id)}
-                    />
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                    <Layers className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold leading-tight">{batch.name}</h3>
+                    {collegeName(batch) && (
+                      <span className="text-xs text-muted-foreground">{collegeName(batch)}</span>
+                    )}
                   </div>
                 </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                <Badge variant={statusColor(batch.status)} className="shrink-0">{batch.status}</Badge>
               </div>
-            </CardContent>
+
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <Users className="h-3.5 w-3.5" />{batch.activeInterns || 0} interns
+                </span>
+              </div>
+
+              {(batch.startDate || batch.endDate) && (
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Calendar className="h-3 w-3" />
+                  {batch.startDate ? new Date(batch.startDate).toLocaleDateString() : "—"} → {batch.endDate ? new Date(batch.endDate).toLocaleDateString() : "—"}
+                </div>
+              )}
+            </div>
           </Card>
         ))}
       </div>

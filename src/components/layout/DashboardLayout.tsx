@@ -25,6 +25,7 @@ const ROLE_HOME: Record<string, string> = {
   ADMIN: "/admin/dashboard",
   MENTOR: "/mentor/dashboard",
   INTERN: "/intern/dashboard",
+  COLLEGE_REP: "/college/dashboard",
 };
 
 interface DashboardLayoutProps {

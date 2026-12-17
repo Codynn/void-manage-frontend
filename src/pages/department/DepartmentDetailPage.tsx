@@ -3,12 +3,22 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import TitleHeader from "@/components/layout/TitleHeader";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 import SelectWithCreate, { NONE_SENTINEL as NONE } from "@/components/common/SelectWithCreate";
-import { Users, ShieldCheck, GraduationCap, FileSignature, ListChecks, CalendarDays } from "lucide-react";
+import ConfirmDeleteDialog from "@/components/common/ConfirmDeleteDialog";
+import { Users, ShieldCheck, GraduationCap, FileSignature, ListChecks, CalendarDays, Pencil, School } from "lucide-react";
 import {
   useGetDepartmentById,
   useUpdateDepartmentRoleTemplate,
+  useUpdateDepartment,
+  useDeleteDepartment,
 } from "@/services/api/department.api";
+import toast from "react-hot-toast";
 import { useGetContractTemplates } from "@/services/api/contract.api";
 import { useGetPhaseTemplates } from "@/services/api/milestone.api";
 import { useGetLeavePolicies } from "@/services/api/leavePolicy.api";
@@ -18,6 +28,7 @@ const ROLE_META: Record<SystemRole, { label: string; icon: typeof Users }> = {
   INTERN: { label: "Intern", icon: GraduationCap },
   MENTOR: { label: "Mentor", icon: Users },
   ADMIN: { label: "Admin", icon: ShieldCheck },
+  COLLEGE_REP: { label: "College Rep", icon: School },
 };
 
 const ROLES: SystemRole[] = ["INTERN", "MENTOR", "ADMIN"];
@@ -136,23 +147,64 @@ const RoleTemplateCard = ({
 
 const DepartmentDetailPage = () => {
   const { departmentId } = useParams();
+  const navigate = useNavigate();
   const { data: department } = useGetDepartmentById(departmentId);
+  const { mutate: updateDepartment, isPending: isUpdating } = useUpdateDepartment();
+  const { mutate: deleteDepartment } = useDeleteDepartment();
+
+  const [editOpen, setEditOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editDesc, setEditDesc] = useState("");
 
   const templateIdOf = (value: any): string => {
     if (!value) return NONE;
     return typeof value === "object" ? value._id : value;
   };
 
+  const openEdit = () => {
+    setEditName(department?.name || "");
+    setEditDesc(department?.description || "");
+    setEditOpen(true);
+  };
+
+  const handleUpdate = () => {
+    if (!editName.trim() || !departmentId) return;
+    updateDepartment(
+      { id: departmentId, name: editName, description: editDesc },
+      { onSuccess: () => { setEditOpen(false); toast.success("Department updated"); } }
+    );
+  };
+
+  const handleDelete = () => {
+    if (!departmentId) return;
+    deleteDepartment(departmentId, {
+      onSuccess: () => { toast.success("Department deleted"); navigate("/admin/departments"); },
+    });
+  };
+
   return (
     <main className="p-6 space-y-6">
-      <TitleHeader
-        title={department?.name || "Department"}
-        description={
-          department?.description ||
-          "Configure which contract and phase template gets auto-assigned per role"
-        }
-        link="/admin/departments"
-      />
+      <div className="flex items-center justify-between">
+        <TitleHeader
+          title={department?.name || "Department"}
+          description={
+            department?.description ||
+            "Configure which contract and phase template gets auto-assigned per role"
+          }
+          link="/admin/departments"
+        />
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={openEdit} className="gap-1.5">
+            <Pencil className="h-3.5 w-3.5" />Edit
+          </Button>
+          <ConfirmDeleteDialog
+            title={`Delete "${department?.name}"?`}
+            description="This department and its configuration will be permanently removed."
+            onConfirm={handleDelete}
+            trigger={<Button variant="destructive" size="sm">Delete</Button>}
+          />
+        </div>
+      </div>
 
       <p className="text-sm text-muted-foreground">
         Roles come from the system's Admin / Mentor / Intern roles. Manage templates on the{" "}
@@ -194,6 +246,26 @@ const DepartmentDetailPage = () => {
           auto-assigned until you pick one above.
         </Badge>
       )}
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Edit Department</DialogTitle></DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">Name *</label>
+              <Input value={editName} onChange={(e) => setEditName(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">Description</label>
+              <Textarea value={editDesc} onChange={(e) => setEditDesc(e.target.value)} rows={3} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditOpen(false)}>Cancel</Button>
+            <Button onClick={handleUpdate} disabled={!editName.trim() || isUpdating}>Save Changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 };

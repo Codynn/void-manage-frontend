@@ -138,10 +138,20 @@ export const INTERN_NAV: NavGroup[] = [
   },
 ];
 
+export const COLLEGE_REP_NAV: NavGroup[] = [
+  {
+    label: "Overview",
+    items: [
+      { label: "Dashboard", href: "/college/dashboard", icon: LayoutDashboard },
+    ],
+  },
+];
+
 export const NAV_BY_ROLE: Record<string, NavGroup[]> = {
   ADMIN: ADMIN_NAV,
   MENTOR: MENTOR_NAV,
   INTERN: INTERN_NAV,
+  COLLEGE_REP: COLLEGE_REP_NAV,
 };
 
 export const isNavItemActive = (item: NavItem, pathname: string): boolean => {

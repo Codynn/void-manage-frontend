@@ -4,23 +4,15 @@ import TitleHeader from "@/components/layout/TitleHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
-import { Plus, Building2, ChevronRight, Pencil } from "lucide-react";
+import { Plus, Building2, Users } from "lucide-react";
 import {
-  useGetDepartments,
-  useCreateDepartment,
-  useUpdateDepartment,
-  useDeleteDepartment,
+  useGetDepartments, useCreateDepartment, useUpdateDepartment,
 } from "@/services/api/department.api";
-import ConfirmDeleteDialog from "@/components/common/ConfirmDeleteDialog";
 import type { IDepartment } from "@/types/department.type";
 import toast from "react-hot-toast";
 
@@ -29,27 +21,13 @@ const DepartmentsPage = () => {
   const { data: departments, isLoading } = useGetDepartments();
   const { mutate: createDepartment, isPending: isCreating } = useCreateDepartment();
   const { mutate: updateDepartment, isPending: isUpdating } = useUpdateDepartment();
-  const { mutate: deleteDepartment } = useDeleteDepartment();
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<IDepartment | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
 
-  const openCreate = () => {
-    setEditing(null);
-    setName("");
-    setDescription("");
-    setDialogOpen(true);
-  };
-
-  const openEdit = (dept: IDepartment, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setEditing(dept);
-    setName(dept.name);
-    setDescription(dept.description || "");
-    setDialogOpen(true);
-  };
+  const openCreate = () => { setEditing(null); setName(""); setDescription(""); setDialogOpen(true); };
 
   const handleSubmit = () => {
     if (!name.trim()) return;
@@ -71,26 +49,16 @@ const DepartmentsPage = () => {
   return (
     <main className="p-6 space-y-6">
       <div className="flex items-center justify-between">
-        <TitleHeader
-          title="Departments"
-          description="Manage departments and the roles within each"
-          link="/admin/dashboard"
-        />
-        <Button onClick={openCreate} className="gap-2">
-          <Plus className="h-4 w-4" />
-          New Department
-        </Button>
+        <TitleHeader title="Departments" description="Manage departments and the roles within each" link="/admin/dashboard" />
+        <Button onClick={openCreate} className="gap-2"><Plus className="h-4 w-4" />New Department</Button>
       </div>
 
       {!isLoading && activeDepartments.length === 0 && (
         <Card className="p-12 text-center text-muted-foreground">
           <Building2 className="h-10 w-10 mx-auto mb-3" />
-          No departments yet. Create one to start organizing roles, contracts, and phase
-          templates.
+          No departments yet. Create one to start organizing roles, contracts, and phase templates.
           <div className="mt-3">
-            <Button variant="outline" size="sm" onClick={openCreate}>
-              <Plus className="h-4 w-4 mr-1" />Create Department
-            </Button>
+            <Button variant="outline" size="sm" onClick={openCreate}><Plus className="h-4 w-4 mr-1" />Create Department</Button>
           </div>
         </Card>
       )}
@@ -99,36 +67,30 @@ const DepartmentsPage = () => {
         {activeDepartments.map((dept) => (
           <Card
             key={dept._id}
-            className="p-5 cursor-pointer hover:shadow-md transition-shadow"
+            className="group relative cursor-pointer overflow-hidden transition-all hover:shadow-lg hover:-translate-y-0.5"
             onClick={() => navigate(`/admin/departments/${dept._id}`)}
           >
-            <CardContent className="p-0 space-y-3">
+            <div className="absolute inset-x-0 top-0 h-1 bg-primary opacity-0 transition-opacity group-hover:opacity-100" />
+            <div className="p-5 space-y-4">
               <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-primary" />
-                  <h3 className="font-semibold">{dept.name}</h3>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                    <Building2 className="h-5 w-5 text-primary" />
+                  </div>
+                  <h3 className="font-semibold leading-tight">{dept.name}</h3>
                 </div>
                 <Badge variant="outline">{dept.status}</Badge>
               </div>
+
               {dept.description && (
                 <p className="text-sm text-muted-foreground line-clamp-2">{dept.description}</p>
               )}
-              <div className="flex items-center justify-between pt-2 border-t">
-                <div className="flex gap-1">
-                  <Button variant="ghost" size="icon" onClick={(e) => openEdit(dept, e)}>
-                    <Pencil className="h-3.5 w-3.5" />
-                  </Button>
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <ConfirmDeleteDialog
-                      title={`Delete "${dept.name}"?`}
-                      description="This department and its configuration will be permanently removed. This action cannot be undone."
-                      onConfirm={() => deleteDepartment(dept._id)}
-                    />
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-muted-foreground" />
+
+              <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                <Users className="h-3.5 w-3.5" />
+                {dept.roleTemplates?.length || 0} role template{(dept.roleTemplates?.length || 0) !== 1 ? "s" : ""} configured
               </div>
-            </CardContent>
+            </div>
           </Card>
         ))}
       </div>
@@ -145,17 +107,11 @@ const DepartmentsPage = () => {
             </div>
             <div className="space-y-1.5">
               <label className="text-sm font-medium">Description</label>
-              <Textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={3}
-              />
+              <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} />
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>
-              Cancel
-            </Button>
+            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleSubmit} disabled={!name.trim() || isCreating || isUpdating}>
               {editing ? "Save Changes" : "Create Department"}
             </Button>

@@ -1,10 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "../ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Info } from "lucide-react";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "../ui/tooltip";
 
 interface TitleHeaderProps {
   title: string;
-  description: string;
+  description?: string;
   link?: string;
 }
 
@@ -20,9 +26,20 @@ const TitleHeader = ({ title, description, link }: TitleHeaderProps) => {
       >
         <ArrowLeft />
       </Button>
-      <div>
-        <h1 className="text-4xl font-bold ">{title}</h1>
-        <p className="text-black/80">{description}</p>
+      <div className="flex items-center gap-2">
+        <h1 className="text-4xl font-bold">{title}</h1>
+        {description && (
+          <TooltipProvider delayDuration={200}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Info className="h-4 w-4 text-muted-foreground/50 hover:text-muted-foreground transition-colors cursor-help shrink-0" />
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="max-w-xs text-sm">
+                {description}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
       </div>
     </header>
   );

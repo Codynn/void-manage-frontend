@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
@@ -9,6 +10,7 @@ import { format } from "date-fns";
 const daysOfWeek = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
 const UserCardsView = () => {
+  const navigate = useNavigate();
   const [filterRole, setFilterRole] = useState<string>("all");
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
 
@@ -80,7 +82,7 @@ const UserCardsView = () => {
             <Card
               key={user.userId}
               className="hover:shadow-lg transition-shadow cursor-pointer"
-              onClick={() => toggleCard(user.userId)}
+              onClick={() => navigate(`/admin/timesheets/${user.userName}`)}
             >
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
@@ -90,11 +92,17 @@ const UserCardsView = () => {
                       {user.userRole}
                     </Badge>
                   </div>
-                  {isExpanded ? (
-                    <ChevronUp className="w-5 h-5 text-muted-foreground" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-muted-foreground" />
-                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); toggleCard(user.userId); }}
+                    className="p-1 hover:bg-muted rounded transition"
+                  >
+                    {isExpanded ? (
+                      <ChevronUp className="w-5 h-5 text-muted-foreground" />
+                    ) : (
+                      <ChevronDown className="w-5 h-5 text-muted-foreground" />
+                    )}
+                  </button>
                 </div>
               </CardHeader>
 

@@ -63,7 +63,7 @@ const UserViewPage = () => {
       <main className="bg-gray-50 p-3 dark:bg-gray-900">
         <div className="">
           <div className="flex flex-col items-center justify-center py-16">
-            <div className="max-w-sm rounded-lg bg-white p-8 text-center shadow dark:bg-gray-800">
+            <div className="max-w-sm rounded-lg bg-white p-8 text-center shadow dark:bg-gray-800 flex flex-row items-center justify-center">
               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-700">
                 <User className="h-8 w-8 text-gray-400" />
               </div>
@@ -73,7 +73,9 @@ const UserViewPage = () => {
               <p className="mb-6 text-sm text-gray-600 dark:text-gray-300">
                 The user you're looking for doesn't exist or has been removed.
               </p>
-              <Link to={`/${currentUserRole === "ADMIN" ? "admin/users" : "mentor/dashboard"}`}>
+              <Link
+                to={`/${currentUserRole === "ADMIN" ? "admin/users" : "mentor/dashboard"}`}
+              >
                 <Button size="sm" className="gap-2">
                   <ArrowLeft className="h-4 w-4" />
                   Back to Users
@@ -113,7 +115,10 @@ const UserViewPage = () => {
             <MilestoneSection userData={userData} />
 
             {/* Welcome Photos */}
-            <UserWelcomePhotos userData={userData} currentUserRole={currentUserRole} />
+            <UserWelcomePhotos
+              userData={userData}
+              currentUserRole={currentUserRole}
+            />
           </div>
 
           {/* Sidebar - 1/4 width */}
@@ -122,13 +127,22 @@ const UserViewPage = () => {
             <UserQuickInfo userData={userData} formatDate={formatDate} />
 
             {/* Assigned Contract */}
-            <UserAssignedContract userData={userData} currentUserRole={currentUserRole} />
+            <UserAssignedContract
+              userData={userData}
+              currentUserRole={currentUserRole}
+            />
 
             {/* Certificates */}
-            <UserCertificates userData={userData} currentUserRole={currentUserRole} />
+            <UserCertificates
+              userData={userData}
+              currentUserRole={currentUserRole}
+            />
 
             {/* Account / Password */}
-            <UserAccountActions userData={userData} currentUserRole={currentUserRole} />
+            <UserAccountActions
+              userData={userData}
+              currentUserRole={currentUserRole}
+            />
 
             {/* Assigned Leaves */}
 

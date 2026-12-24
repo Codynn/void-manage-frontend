@@ -34,6 +34,7 @@ import EditTaskPage from "./pages/milestone/EditTaskPage.tsx";
 import AssignTaskPage from "@/pages/milestone/AssignTaskPage";
 import MentorIndividualAssignment from "./pages/milestone/MentorIndividualAssignment.tsx";
 import AdminTimesheetPage from "./pages/time-tracking/AdminTimesheetPage.tsx";
+import UserCheckinHistoryPage from "./pages/time-tracking/UserCheckinHistoryPage.tsx";
 import DepartmentsPage from "./pages/department/DepartmentsPage.tsx";
 import DepartmentDetailPage from "./pages/department/DepartmentDetailPage.tsx";
 import RoleTemplatesMatrixPage from "./pages/department/RoleTemplatesMatrixPage.tsx";
@@ -244,6 +245,10 @@ const router = createBrowserRouter([
           {
             path: "timesheets",
             element: <AdminTimesheetPage />,
+          },
+          {
+            path: "timesheets/:username",
+            element: <UserCheckinHistoryPage />,
           },
           {
             path: "working-hours-requests",

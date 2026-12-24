@@ -27,7 +27,8 @@ const AdminViewProject = () => {
   const changeTaskStatusMutation = useChangeTaskStatus();
 
   const project = projectData?.project;
-  const canManage = currentUser?.role === "ADMIN" || currentUser?.role === "MENTOR";
+  const canManage =
+    currentUser?.role === "ADMIN" || currentUser?.role === "MENTOR";
 
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
@@ -56,7 +57,7 @@ const AdminViewProject = () => {
             queryKey: ["project", projectId],
           });
         },
-      }
+      },
     );
   };
 
@@ -84,7 +85,7 @@ const AdminViewProject = () => {
   if (!project) {
     return (
       <main className="p-6 space-y-6">
-        <Card className="p-12 text-center">
+        <Card className="p-12 text-center flex flex-col items-center justify-center">
           <h3 className="text-lg font-semibold mb-2">Project not found</h3>
           <p className="text-muted-foreground mb-4">
             The project you're looking for doesn't exist or has been removed.

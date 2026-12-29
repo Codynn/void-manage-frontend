@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useParams } from "react-router-dom";
-import { format, startOfWeek, endOfWeek, addWeeks, parseISO } from "date-fns";
+import { format, startOfWeek, endOfWeek, addWeeks } from "date-fns";
 import { ChevronLeft, ChevronRight, Clock, LogIn, LogOut, Flag } from "lucide-react";
 import TitleHeader from "@/components/layout/TitleHeader";
 import { Button } from "@/components/ui/button";
@@ -81,9 +81,6 @@ const UserCheckinHistoryPage = () => {
         <div className="space-y-3">
           {DAYS.map((day, dayIdx) => {
             const daySessions = sessionsByDay[day];
-            const dateOfDay = format(addWeeks(weekStart, 0).getTime() + dayIdx * 86400000 > 0
-              ? new Date(weekStart.getTime() + dayIdx * 86400000)
-              : weekStart, "MMM d");
             const dayDate = new Date(weekStart.getTime() + dayIdx * 86400000);
             const isToday = format(new Date(), "yyyy-MM-dd") === format(dayDate, "yyyy-MM-dd");
             const dayTotal = daySessions.reduce((s: number, e: any) => s + (e.totalHours || 0), 0);

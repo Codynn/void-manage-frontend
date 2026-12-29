@@ -58,7 +58,7 @@ const CollegesPage = () => {
     return "secondary" as const;
   };
 
-  const daysUntilExpiry = (date: string) => {
+  const daysUntilExpiry = (date?: string | null) => {
     if (!date) return null;
     const diff = Math.ceil((new Date(date).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
     return diff;

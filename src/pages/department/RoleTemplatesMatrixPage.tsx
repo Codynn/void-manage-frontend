@@ -10,12 +10,13 @@ import { useGetLeavePolicies } from "@/services/api/leavePolicy.api";
 import SelectWithCreate, { NONE_SENTINEL } from "@/components/common/SelectWithCreate";
 import type { IDepartment, SystemRole } from "@/types/department.type";
 
-const ROLES: SystemRole[] = ["INTERN", "MENTOR", "ADMIN"];
+const ROLES: SystemRole[] = ["INTERN", "MENTOR", "ADMIN", "COLLEGE_REP"];
 
 const ROLE_META: Record<SystemRole, { label: string; icon: typeof Users }> = {
   INTERN: { label: "Intern", icon: GraduationCap },
   MENTOR: { label: "Mentor", icon: Users },
   ADMIN: { label: "Admin", icon: ShieldCheck },
+  COLLEGE_REP: { label: "College Rep", icon: GraduationCap },
 };
 
 const idOf = (value: any): string => {

@@ -4,7 +4,7 @@ import TitleHeader from "@/components/layout/TitleHeader";
 import { useGetUsers } from "@/services/api/user.api";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -15,6 +15,7 @@ import type { IUserData } from "@/types/user.type";
 
 const AdminsPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [activeTab, setActiveTab] = useState("admins");
   const { data: usersResponse, isLoading } = useGetUsers();
   const navigate = useNavigate();
 
@@ -114,7 +115,7 @@ const AdminsPage = () => {
         </div>
       </div>
 
-      <Tabs defaultValue="admins">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           <TabsTrigger value="admins">
             Admins ({admins.length})

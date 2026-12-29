@@ -78,12 +78,15 @@ export const UserAssignedContract = ({
   >({});
   const previewRef = useRef<ContractPagesPreviewHandle>(null);
 
-  // Fetch this user's assigned contract
+  const [activeContractIdx, setActiveContractIdx] = useState(0);
+
+  // Fetch this user's assigned contracts (may be multiple)
   const { data: assignedContractData } = useGetAssignedContractsByUserId(
     userData._id,
   );
 
-  const assignedContract = assignedContractData?.[0];
+  const assignedContracts: any[] = assignedContractData || [];
+  const assignedContract = assignedContracts[activeContractIdx];
   const { mutate: approveContract, isPending: isApproving } =
     useApproveContract();
   const { mutate: rejectContract, isPending: isRejecting } =
@@ -238,25 +241,40 @@ export const UserAssignedContract = ({
                   : "Internship contract status"}
               </CardDescription>
             </div>
-            {canAssign && !assignedContract && (
+            {canAssign && (
               <Button
                 size="sm"
+                variant={assignedContracts.length > 0 ? "outline" : "default"}
                 onClick={() => setShowAssignDialog(true)}
                 className="gap-2"
               >
                 <Plus className="w-4 h-4" />
-                Assign
+                {assignedContracts.length > 0 ? "Assign Another" : "Assign"}
               </Button>
-            )}
-            {canAssign && assignedContract && (
-              <Badge variant="outline" className="text-xs">
-                <CheckCircle className="w-3 h-3 mr-1" />
-                Assigned
-              </Badge>
             )}
           </div>
         </CardHeader>
         <CardContent>
+          {/* Contract tabs when multiple */}
+          {assignedContracts.length > 1 && (
+            <div className="flex gap-1 mb-3 overflow-x-auto">
+              {assignedContracts.map((c: any, i: number) => (
+                <button
+                  key={c._id}
+                  type="button"
+                  onClick={() => setActiveContractIdx(i)}
+                  className={`shrink-0 rounded-md border px-3 py-1.5 text-xs transition ${
+                    i === activeContractIdx
+                      ? "border-primary bg-primary/10 text-primary font-medium"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {c.model?.title || `Contract ${i + 1}`}
+                </button>
+              ))}
+            </div>
+          )}
+
           {assignedContract ? (
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">

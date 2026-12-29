@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Bold, Italic, Heading2, List, ImagePlus, AtSign, CaseSensitive, Rows3, AlignLeft, AlignCenter, AlignRight } from "lucide-react";
+import { Bold, Italic, Heading2, List, ImagePlus, AtSign, CaseSensitive, Rows3, AlignLeft, AlignCenter, AlignRight, PenLine } from "lucide-react";
 import { CONTRACT_PLACEHOLDERS, IMAGE_PLACEHOLDERS } from "@/lib/contractPlaceholders";
 
 const FONT_SIZES = ["10px", "12px", "13px", "14px", "16px", "18px", "20px", "24px", "28px", "32px"];
@@ -126,7 +126,7 @@ const ContractEditorToolbar = ({ editor }: { editor: Editor | null }) => {
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
-          {CONTRACT_PLACEHOLDERS.filter((p) => p.kind !== "image").map((p) => (
+          {CONTRACT_PLACEHOLDERS.filter((p) => p.kind !== "image" && p.kind !== "inlineSignature").map((p) => (
             <DropdownMenuItem
               key={p.key}
               onClick={() => editor.chain().focus().insertPlaceholder(p.key).run()}
@@ -164,8 +164,29 @@ const ContractEditorToolbar = ({ editor }: { editor: Editor | null }) => {
         onClick={() => editor.chain().focus().insertSignatureRow().run()}
       >
         <Rows3 className="h-3.5 w-3.5" />
-        Insert Signature Row
+        Signature Row
       </Button>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button type="button" variant="ghost" size="sm" className="h-8 gap-1.5 text-xs">
+            <PenLine className="h-3.5 w-3.5" />
+            Inline Signature
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem
+            onClick={() => editor.chain().focus().insertPlaceholder("inlineSignatureFixed").run()}
+          >
+            Fixed (e.g. HR, CEO)
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() => editor.chain().focus().insertPlaceholder("inlineSignatureIntern").run()}
+          >
+            Intern Signs
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <span className="ml-auto text-xs text-muted-foreground">
         Type <kbd className="rounded border px-1">@</kbd> to insert a placeholder

@@ -38,6 +38,13 @@ export const PlaceholderNode = Node.create<PlaceholderNodeOptions>({
           "data-placeholder-key": attributes.key,
         }),
       },
+      imageUrl: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-image-url"),
+        renderHTML: (attributes) => ({
+          "data-image-url": attributes.imageUrl,
+        }),
+      },
     };
   },
 

@@ -1,6 +1,6 @@
 import TitleHeader from "@/components/layout/TitleHeader";
 import { useState } from "react";
-import { Plus, Search, User, Calendar, Eye, Edit2, Trash2, FileStack } from "lucide-react";
+import { Plus, Search, User, Calendar, Eye, Edit2, Trash2, FileStack, Copy, ArrowRightLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -16,10 +16,17 @@ import {
 } from "@/components/ui/dialog";
 import { useNavigate } from "react-router-dom";
 import { format } from "date-fns";
-import { useGetContractTemplates, useDeleteContract } from "@/services/api/contract.api";
+import { useGetContractTemplates, useDeleteContract, useCreateContract } from "@/services/api/contract.api";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   useGetCertificateTemplates,
   useDeleteCertificateTemplate,
+  useCreateCertificateTemplate,
 } from "@/services/api/certificate.api";
 import ContractDocumentPreview from "@/components/contract/ContractDocumentPreview";
 import ContractPagesPreview from "@/components/contract/ContractPagesPreview";
@@ -77,6 +84,8 @@ const TemplatesPage = () => {
   const { mutate: deleteContract, isPending: isDeletingContract } = useDeleteContract();
   const { mutate: deleteCertificateTemplate, isPending: isDeletingCertificate } =
     useDeleteCertificateTemplate();
+  const { mutate: createContract } = useCreateContract();
+  const { mutate: createCertificate } = useCreateCertificateTemplate();
 
   const isDeleting = isDeletingContract || isDeletingCertificate;
 
@@ -113,6 +122,28 @@ const TemplatesPage = () => {
     } else {
       deleteCertificateTemplate(templateToDelete._id, { onSuccess });
     }
+  };
+
+  const duplicateAsContract = (template: UnifiedTemplate) => {
+    const pages = template.pages || (template.content ? [{ content: template.content, layout: template.layout! }] : []);
+    createContract({
+      title: `${template.title} (Copy)`,
+      companyName: template.companyName,
+      pages,
+    });
+  };
+
+  const duplicateAsCertificate = (template: UnifiedTemplate, type: "completion" | "recommendation") => {
+    const content = template.content || template.pages?.[0]?.content;
+    const layout = template.layout || template.pages?.[0]?.layout;
+    if (!content || !layout) return;
+    createCertificate({
+      title: `${template.title} (Copy)`,
+      companyName: template.companyName,
+      type,
+      content,
+      layout,
+    });
   };
 
   const config = TAB_CONFIG[activeTab];
@@ -207,6 +238,46 @@ const TemplatesPage = () => {
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
+
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" title="Duplicate / Move">
+                          <Copy className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        {activeTab !== "contract" && (
+                          <DropdownMenuItem onClick={() => duplicateAsContract(template)}>
+                            <ArrowRightLeft className="h-4 w-4 mr-2" />
+                            Copy to Contracts
+                          </DropdownMenuItem>
+                        )}
+                        {activeTab !== "completion" && (
+                          <DropdownMenuItem onClick={() => duplicateAsCertificate(template, "completion")}>
+                            <ArrowRightLeft className="h-4 w-4 mr-2" />
+                            Copy to Completion Certificates
+                          </DropdownMenuItem>
+                        )}
+                        {activeTab !== "recommendation" && (
+                          <DropdownMenuItem onClick={() => duplicateAsCertificate(template, "recommendation")}>
+                            <ArrowRightLeft className="h-4 w-4 mr-2" />
+                            Copy to Recommendation Letters
+                          </DropdownMenuItem>
+                        )}
+                        {activeTab === "contract" && (
+                          <DropdownMenuItem onClick={() => duplicateAsContract(template)}>
+                            <Copy className="h-4 w-4 mr-2" />
+                            Duplicate
+                          </DropdownMenuItem>
+                        )}
+                        {activeTab !== "contract" && (
+                          <DropdownMenuItem onClick={() => duplicateAsCertificate(template, activeTab as "completion" | "recommendation")}>
+                            <Copy className="h-4 w-4 mr-2" />
+                            Duplicate
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
 
                     <Button
                       variant="outline"

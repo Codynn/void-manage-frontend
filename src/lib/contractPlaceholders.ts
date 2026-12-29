@@ -1,4 +1,4 @@
-export type PlaceholderKind = "text" | "date" | "number" | "image";
+export type PlaceholderKind = "text" | "date" | "number" | "image" | "inlineSignature";
 
 export interface PlaceholderDef {
   key: string;
@@ -24,6 +24,10 @@ export const CONTRACT_PLACEHOLDERS: PlaceholderDef[] = [
   { key: "totalDays", label: "Total Days", kind: "number", auto: false },
   { key: "jobTitle", label: "Job Title", kind: "text", auto: false },
   { key: "mentorName", label: "Mentor Name", kind: "text", auto: false },
+  { key: "subject", label: "Subject", kind: "text", auto: false },
+  { key: "deadline", label: "Deadline", kind: "date", auto: false },
+  { key: "inlineSignatureFixed", label: "Inline Signature (Fixed)", kind: "inlineSignature", auto: false },
+  { key: "inlineSignatureIntern", label: "Inline Signature (Intern)", kind: "inlineSignature", auto: true },
 ];
 
 // Personal details the user maintains on their own profile. Full name falls
@@ -41,7 +45,7 @@ export const getPlaceholderDef = (key: string): PlaceholderDef | undefined =>
   CONTRACT_PLACEHOLDERS.find((p) => p.key === key);
 
 export const IMAGE_PLACEHOLDERS = CONTRACT_PLACEHOLDERS.filter((p) => p.kind === "image");
-export const MANUAL_PLACEHOLDERS = CONTRACT_PLACEHOLDERS.filter((p) => !p.auto);
+export const MANUAL_PLACEHOLDERS = CONTRACT_PLACEHOLDERS.filter((p) => !p.auto && p.kind !== "inlineSignature");
 
 // Walks a Tiptap/ProseMirror JSON document and collects the set of
 // placeholder keys ("placeholder" node type) used within it.

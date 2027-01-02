@@ -51,12 +51,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import AdminTimeAdjustmentList from "@/components/time-adjustment/AdminTimeAdjustmentList";
 
 type FilterStatus = "ALL" | "PENDING" | "APPROVED" | "REJECTED";
 type FilterTimeframe = "ALL" | "THIS_WEEK" | "THIS_MONTH" | "LAST_MONTH";
 type FilterLeaveType = "ALL" | LeaveType;
 
 const AdminLeavePage = () => {
+  const [activeTab, setActiveTab] = useState("leaves");
   const [filters, setFilters] = useState({
     status: "ALL" as FilterStatus,
     timeframe: "ALL" as FilterTimeframe,
@@ -285,6 +288,15 @@ const AdminLeavePage = () => {
   if (isLoading) {
     return (
       <div className="p-6 space-y-6">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList>
+            <TabsTrigger value="leaves">Leave Requests</TabsTrigger>
+            <TabsTrigger value="time-adjustments">Late In / Early Out</TabsTrigger>
+          </TabsList>
+          <TabsContent value="time-adjustments">
+            <AdminTimeAdjustmentList />
+          </TabsContent>
+          <TabsContent value="leaves">
         {/* Filters */}
         <Card className="border border-gray-200 gap-0">
           <CardHeader className="pb-2 flex items-center justify-between">
@@ -434,12 +446,23 @@ const AdminLeavePage = () => {
             <p className="text-gray-600">Fetching leave requests...</p>
           </div>
         </div>
+          </TabsContent>
+        </Tabs>
       </div>
     );
   }
 
   return (
     <div className="p-6 space-y-6">
+      <Tabs value={activeTab} onValueChange={setActiveTab}>
+        <TabsList>
+          <TabsTrigger value="leaves">Leave Requests</TabsTrigger>
+          <TabsTrigger value="time-adjustments">Late In / Early Out</TabsTrigger>
+        </TabsList>
+        <TabsContent value="time-adjustments">
+          <AdminTimeAdjustmentList />
+        </TabsContent>
+        <TabsContent value="leaves">
       {/* Filters */}
       <Card className="border border-gray-200 gap-0">
         <CardHeader className="pb-2 flex items-center justify-between">
@@ -1068,6 +1091,8 @@ const AdminLeavePage = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
